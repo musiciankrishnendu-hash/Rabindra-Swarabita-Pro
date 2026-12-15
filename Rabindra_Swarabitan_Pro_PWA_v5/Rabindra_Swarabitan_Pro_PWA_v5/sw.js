@@ -1,4 +1,4 @@
-const CACHE_NAME = "rabindra-swarabitan-pro-v5";
+const CACHE_NAME = "rabindra-swarabitan-pro-v6";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -16,7 +16,9 @@ async function cacheCdnLibs(cache) {
   for (const url of CDN_LIBS) {
     try {
       const resp = await fetch(url, { mode: "cors", cache: "reload" });
-      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      if (!resp.ok || (resp.type !== "cors" && resp.type !== "basic")) {
+        throw new Error("Invalid CORS response (" + resp.status + ", " + resp.type + ")");
+      }
       await cache.put(url, resp.clone());
       results.push({ url, ok: true });
     } catch (err) {
@@ -30,13 +32,13 @@ async function verifyOfflineStatus() {
   const cache = await caches.open(CACHE_NAME);
   const missingCore = [];
   for (const asset of CORE_ASSETS) {
-    const match = await cache.match(asset);
-    if (!match) missingCore.push(asset);
+    const m = (await cache.match(new URL(asset, self.location.href).href)) || (await cache.match(asset));
+    if (!m) missingCore.push(asset);
   }
   const missingLibs = [];
   for (const url of CDN_LIBS) {
-    const match = await cache.match(url);
-    if (!match) missingLibs.push(url);
+    const m = await cache.match(url);
+    if (!m) missingLibs.push(url);
   }
   return {
     cacheName: CACHE_NAME,
@@ -60,7 +62,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)));
+    await Promise.all(keys.filter(k => k.startsWith("rabindra-swarabitan-pro-") && k !== CACHE_NAME).map(k => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -88,8 +90,6 @@ self.addEventListener("fetch", event => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-
-  // Large PDFs are managed via IndexedDB, not CacheStorage
   if (url.pathname.toLowerCase().endsWith(".pdf")) return;
 
   if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
@@ -102,7 +102,7 @@ self.addEventListener("fetch", event => {
         }
         return net;
       } catch (e) {
-        return (await caches.match(req)) || (await caches.match("./index.html"));
+        return (await caches.match(req)) || (await caches.match(new URL("./index.html", self.location.href).href));
       }
     })());
     return;
@@ -113,7 +113,7 @@ self.addEventListener("fetch", event => {
     if (cached) return cached;
     try {
       const net = await fetch(req);
-      if (net.ok && (url.origin === self.location.origin || url.hostname.includes("cdnjs.cloudflare.com"))) {
+      if (net.ok && (url.origin === self.location.origin || url.hostname === "cdnjs.cloudflare.com")) {
         const cache = await caches.open(CACHE_NAME);
         cache.put(req, net.clone());
       }

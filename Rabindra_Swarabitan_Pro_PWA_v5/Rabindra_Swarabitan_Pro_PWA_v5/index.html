@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
-<title>রবীন্দ্র স্বরবিতান ও গানের খাতা — v5 Verified PWA</title>
+<title>রবীন্দ্র স্বরবিতান ও গানের খাতা — v6 Stage & Guitar Pro</title>
 <style>
 :root{
   --green:#14332a;--green2:#1e5142;--green-soft:#e6f0ec;
@@ -25,6 +25,7 @@
   --radius:14px;
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali","Hind Siliguri",sans-serif;-webkit-tap-highlight-color:transparent}
 
 header{
@@ -145,9 +146,22 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .reader-title{font-weight:800;font-size:15px;color:var(--green)}
 .reader-sub{font-size:12px;color:var(--muted);margin-top:2px}
 .canvas-wrap{
-  background:#cfc9bc;min-height:66vh;max-height:82vh;overflow:auto;
-  display:flex;justify-content:center;align-items:flex-start;gap:12px;padding:14px;
-  touch-action:pan-x pan-y;position:relative;
+  background:#cfc9bc;min-height:68vh;max-height:84vh;overflow:auto;
+  display:flex;justify-content:safe center;align-items:flex-start;gap:12px;padding:10px;
+  touch-action:pan-x pan-y;position:relative;-webkit-overflow-scrolling:touch;
+}
+.canvas-wrap.continuous-mode{
+  flex-direction:column;justify-content:flex-start;align-items:center;gap:6px;padding:8px;
+}
+.continuous-stack{
+  width:100%;display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+.continuous-page-box{
+  position:relative;width:100%;display:flex;flex-direction:column;align-items:center;
+}
+.page-seam-tag{
+  font-size:10.5px;color:#525d56;background:rgba(255,253,248,.85);border:1px solid var(--line);
+  padding:1px 8px;border-radius:99px;margin:2px 0;
 }
 .canvas-wrap.theme-sepia{background:#c7b89c}
 .canvas-wrap.theme-sepia canvas,.canvas-wrap.theme-sepia .img-page{filter:sepia(.32) contrast(1.06) brightness(.97)}
@@ -231,6 +245,117 @@ footer{max-width:1260px;margin:18px auto 26px;padding:0 14px;color:var(--muted);
 }
 
 @media(max-width:920px){.a4-grid{grid-template-columns:1fr}}
+
+/* MOBILE HEADER: DO NOT STICKY-BLOCK 35% OF SCREEN WHILE SINGING! */
+@media(max-width:760px){
+  header{position:static;padding:10px 12px}
+  .sub{display:none}
+  .canvas-wrap{max-height:none;min-height:65vh;padding:4px}
+}
+
+/* GUITAR CHORD BAR (READER + STAGE) */
+.guitar-bar{
+  background:linear-gradient(135deg,#172b24,#1d3b31);color:#f7f3e8;
+  padding:10px 13px;border-bottom:1px solid rgba(255,222,163,.24);
+}
+.guitar-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:12px}
+.guitar-controls select{padding:4px 8px;font-size:12.5px;border-radius:7px;background:#fffdf8;color:#14332a;font-weight:700;border:1px solid #d5cebe}
+.guitar-pill{background:rgba(214,168,86,.22);border:1px solid rgba(255,224,158,.45);color:#ffe7b8;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:700}
+.chord-lines{display:flex;flex-direction:column;gap:5px;font-size:13px;line-height:1.7}
+.chord-sec-row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.chord-sec-lbl{font-weight:800;color:#f4cf86;margin-right:4px;font-size:12px}
+.chord-chip{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#fffdf8;color:#14332a;font-weight:800;font-size:12.5px;
+  padding:2px 8px;border-radius:7px;border:1.5px solid #d6a856;cursor:pointer;
+  font-family:system-ui,-apple-system,sans-serif;transition:.12s;
+}
+.chord-chip:hover,.chord-chip:active{background:#f5d592;transform:scale(1.06)}
+.chord-sep{opacity:.45;font-weight:700;margin:0 1px}
+
+/* FULLSCREEN STAGE OVERLAY (SINGING & AUTO-SCROLL!) */
+.stage-overlay{
+  position:fixed;inset:0;z-index:500;background:#111614;color:#fff;
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.stage-top{
+  background:rgba(16,38,31,.94);backdrop-filter:blur(8px);
+  padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  border-bottom:1px solid rgba(255,222,163,.22);transition:transform .22s ease, opacity .22s ease;z-index:10;
+}
+.stage-title-box{min-width:0;flex:1}
+.stage-title{font-weight:800;font-size:15px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-meta{font-size:11.5px;color:#cde0d7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-chord-strip{
+  background:rgba(20,45,37,.95);padding:7px 12px;border-bottom:1px solid rgba(255,222,163,.24);
+  max-height:26vh;overflow-y:auto;z-index:9;transition:max-height .2s;
+}
+.stage-viewport{
+  flex:1;overflow-y:auto;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px 96px;
+  background:#dcd7cb;position:relative;scroll-behavior:auto;
+}
+.stage-viewport.theme-crisp{background:#e7e3d8}
+.stage-viewport.theme-crisp canvas,.stage-viewport.theme-crisp .img-page{filter:contrast(1.36) brightness(1.04)}
+.stage-viewport.theme-sepia{background:#c9ba9e}
+.stage-viewport.theme-sepia canvas,.stage-viewport.theme-sepia .img-page{filter:sepia(.34) contrast(1.08) brightness(.96)}
+.stage-viewport.theme-dark{background:#0b0e0d}
+.stage-viewport.theme-dark canvas,.stage-viewport.theme-dark .img-page{filter:invert(.93) hue-rotate(180deg) contrast(1.14)}
+.stage-viewport canvas,.stage-viewport .img-page{
+  display:block;max-width:100%;height:auto;box-shadow:0 2px 14px rgba(0,0,0,.22);border-radius:2px;
+}
+.stage-bottom{
+  position:relative;background:rgba(15,34,28,.95);backdrop-filter:blur(8px);
+  border-top:1px solid rgba(255,222,163,.24);padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;z-index:10;
+  transition:transform .22s ease, opacity .22s ease;
+}
+.stage-prog-track{position:absolute;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.12)}
+.stage-prog-fill{height:100%;width:0%;background:linear-gradient(90deg,#4ade80,#eab308);transition:width .1s linear}
+.stage-overlay.hud-hidden .stage-top{display:none}
+.stage-overlay.hud-hidden .stage-bottom{display:none}
+.stage-fab{
+  position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:520;
+  display:none;gap:7px;align-items:center;
+}
+.stage-overlay.hud-hidden .stage-fab{display:flex}
+.stage-fab button{border-radius:99px;padding:10px 15px;box-shadow:0 6px 20px rgba(0,0,0,.45);font-size:13px}
+.countdown-overlay{
+  position:fixed;inset:0;z-index:550;background:rgba(10,22,18,.68);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ffe6b3;
+}
+.countdown-num{font-size:96px;font-weight:900;line-height:1;text-shadow:0 6px 24px rgba(0,0,0,.5)}
+
+/* PRO AUDIO STUDIO FLOATING DRAWER (TANPURA + TAAL METRONOME + RECORDER) */
+.studio-drawer{
+  position:fixed;right:12px;bottom:14px;width:min(380px,calc(100vw - 24px));max-height:84vh;overflow-y:auto;
+  background:#fffdf8;color:var(--ink);border:2px solid var(--gold);border-radius:16px;
+  box-shadow:0 16px 46px rgba(0,0,0,.38);z-index:600;padding:14px;
+}
+.studio-drawer h4{margin:0 0 10px;color:var(--green);display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.studio-block{background:#faf6ec;border:1px solid var(--line);border-radius:11px;padding:10px 11px;margin-bottom:10px}
+.studio-block-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;font-weight:700;font-size:13px;color:var(--green)}
+.beat-strip{display:flex;gap:4px;flex-wrap:wrap;margin:7px 0}
+.beat-dot{
+  min-width:24px;height:24px;padding:0 5px;border-radius:7px;font-size:11px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#e7e1d3;color:#4a554e;border:1px solid #d5cebe;transition:transform .07s, background .07s;
+}
+.beat-dot.sam{border-color:var(--gold);color:#754a0a}
+.beat-dot.khali{opacity:.72}
+.beat-dot.active{background:var(--green);color:#fff;transform:scale(1.15)}
+.beat-dot.sam.active{background:var(--gold);color:#fff}
+.beat-dot.khali.active{background:#5c6d66;color:#fff}
+.rec-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#dc2626;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* FRETBOARD POPUP */
+.chord-diagram-box{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px}
+.setlist-row{
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 13px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+}
+
 @media(max-width:680px){
   main{padding:9px}
   .results{grid-template-columns:1fr}
@@ -245,13 +370,14 @@ footer{max-width:1260px;margin:18px auto 26px;padding:0 14px;color:var(--muted);
 <header>
   <div class="head-row">
     <div>
-      <div class="brand">রবীন্দ্র স্বরবিতান ও গানের খাতা <span class="brand-badge">v5 · Verified Pro</span></div>
+      <div class="brand">রবীন্দ্র স্বরবিতান ও গানের খাতা <span class="brand-badge">v6 · Stage & Guitar Pro</span></div>
       <div class="sub">শ্রেষ্ঠ স্বরলিপি (অখণ্ড, ২৪০ গান) + স্বরবিতান ১–৫ (২৫৪ গান) + A4 প্রিন্ট ও PDF স্টুডিও</div>
     </div>
     <div class="pdf-status-bar">
       <button class="pill miss" id="pillSresto" title="শ্রেষ্ঠ রবীন্দ্র স্বরলিপি PDF লোড করুন"><span class="dot"></span><span>শ্রেষ্ঠ স্বরলিপি</span></button>
       <button class="pill miss" id="pillSwara" title="স্বরবিতান ১–৫ PDF লোড করুন"><span class="dot"></span><span>স্বরবিতান ১–৫</span></button>
       <button class="pill" id="pillExtra" title="৩য় অতিরিক্ত PDF যোগ করুন"><span class="dot"></span><span>+ ৩য় PDF</span></button>
+      <button class="pill" id="pillStudioAudio" title="তানপুরা, তাল মেট্রোনোম ও রিহার্সাল রেকর্ডার">🎻 স্টুডিও অডিও</button>
       <button class="pill" id="pillStorage" title="স্টোরেজ, অফলাইন ক্যাশ ও ব্যাকআপ ম্যানেজার">💾 স্টোরেজ ও অফলাইন</button>
       <button class="pill ok" id="installPwaBtn" hidden>📲 অ্যাপ ইনস্টল</button>
     </div>
@@ -300,6 +426,7 @@ footer{max-width:1260px;margin:18px auto 26px;padding:0 14px;color:var(--muted);
     <button class="tab" data-tab="reader">স্বরলিপি রিডার</button>
     <button class="tab" data-tab="a4studio">A4 প্রিন্ট ও PDF স্টুডিও</button>
     <button class="tab" data-tab="volumes">খণ্ড ও সূচিপত্র</button>
+    <button class="tab" data-tab="setlist">🎤 সেটলিস্ট <span class="cnt" id="tabCntSet">0</span></button>
     <button class="tab" data-tab="favs">প্রিয় গান <span class="cnt" id="tabCntFav">0</span></button>
     <button class="tab" data-tab="marks">বুকমার্ক <span class="cnt" id="tabCntMark">0</span></button>
     <button class="tab" data-tab="recent">সম্প্রতি দেখা</button>
@@ -354,33 +481,49 @@ footer{max-width:1260px;margin:18px auto 26px;padding:0 14px;color:var(--muted);
   <section class="panel" id="reader">
     <div class="toolbar reader-bar">
       <div class="reader-group">
-        <select id="readerBook">
-          <option value="sresto">শ্রেষ্ঠ রবীন্দ্র স্বরলিপি (৭৮৪ পৃ.)</option>
+        <button class="gold-btn" id="openStageBtn" title="ফুলস্ক্রিন স্টেজ ভিউ ও অটো-স্ক্রল">🎤 ফুলস্ক্রিন স্টেজ</button>
+        <button class="ok-btn" id="toggleGuitarBarBtn" title="গিটার কর্ড, ট্রান্সপোজার ও ক্যাপো">🎸 গিটার কর্ড</button>
+        <button class="secondary" id="openStudioFromReaderBtn" title="তানপুরা, তাল মেট্রোনোম ও রেকর্ডার">🎻 তানপুরা/তাল</button>
+        <button class="blue-btn" id="readerToA4Btn">🖨️ A4 PDF</button>
+      </div>
+      <div class="reader-group">
+        <select id="readerViewMode" title="পড়ার ধরন">
+          <option value="continuous" selected>সতত (পুরো গান — ব্রেক ছাড়া)</option>
+          <option value="single">১ পৃষ্ঠা করে</option>
+          <option value="spread">২ পৃষ্ঠা পাশাপাশি (বড় স্ক্রিন)</option>
+        </select>
+        <button class="secondary" id="toggleCropBtn" title="ফাঁকা মার্জিন ছাঁটুন যাতে অক্ষর বড় দেখায়">✂ অটো-ক্রপ: চালু</button>
+        <select id="themeSelect">
+          <option value="crisp" selected>স্পষ্ট কালি</option>
+          <option value="normal">সাধারণ</option>
+          <option value="sepia">সেপিয়া</option>
+          <option value="dark">ডার্ক স্টেজ</option>
+        </select>
+        <button class="secondary" id="zoomOut">−</button>
+        <button class="secondary" id="fitBtn">Fit</button>
+        <button class="secondary" id="zoomIn">+</button>
+      </div>
+    </div>
+    <div class="toolbar reader-bar" style="margin-top:7px;padding:8px 12px">
+      <div class="reader-group">
+        <select id="readerBook" style="padding:6px 8px;font-size:13px">
+          <option value="sresto">শ্রেষ্ঠ স্বরলিপি (৭৮৪ পৃ.)</option>
           <option value="swara">স্বরবিতান ১–৫ (৭৬২ পৃ.)</option>
           <option value="extra">৩য় অতিরিক্ত PDF</option>
         </select>
-        <label style="font-size:13px">PDF পৃষ্ঠা <input id="pageInput" type="number" min="1" max="784" value="27" style="width:82px"></label>
-        <button id="goPage">খুলুন</button>
-        <button class="secondary" id="prevBtn">← আগের</button>
-        <button class="secondary" id="nextBtn">পরের →</button>
+        <label style="font-size:12.5px">পৃ. <input id="pageInput" type="number" min="1" max="784" value="27" style="width:70px;padding:5px 7px"></label>
+        <button id="goPage" style="padding:6px 10px">যান</button>
+        <button class="secondary" id="prevBtn" style="padding:6px 9px">←</button>
+        <button class="secondary" id="nextBtn" style="padding:6px 9px">→</button>
       </div>
       <div class="reader-group">
-        <button class="blue-btn" id="readerToA4Btn">🖨️ A4 প্রিন্ট / PDF স্টুডিও</button>
-        <button class="secondary" id="bookmarkPage">☆ বুকমার্ক</button>
-        <button class="secondary" id="editMetaBtn" title="গানের পৃষ্ঠা সীমা, নোট বা যাচাই স্ট্যাটাস সম্পাদনা করুন">✎ সম্পাদনা / যাচাই</button>
-        <select id="themeSelect">
-          <option value="normal">সাধারণ</option>
-          <option value="crisp">স্পষ্ট কালি</option>
-          <option value="sepia">সেপিয়া</option>
-          <option value="dark">ডার্ক মোড</option>
-        </select>
-        <button class="secondary" id="zoomOut">−</button>
-        <button class="secondary" id="zoomIn">+</button>
-        <button class="secondary" id="fitBtn">Fit</button>
-        <button class="secondary" id="spreadBtn">২ পৃষ্ঠা</button>
-        <button class="secondary" id="fsBtn">Full</button>
+        <button class="secondary" id="bookmarkPage" style="padding:6px 9px">☆ বুকমার্ক</button>
+        <button class="secondary" id="editMetaBtn" style="padding:6px 9px">✎ সম্পাদনা</button>
+        <button class="ghost" id="btnPrevSong" style="padding:6px 9px">⟨ আগের গান</button>
+        <button class="ghost" id="btnNextSong" style="padding:6px 9px">পরের গান ⟩</button>
       </div>
     </div>
+
     <div class="reader-shell" id="readerShell">
       <div class="reader-head">
         <div>
@@ -388,16 +531,42 @@ footer{max-width:1260px;margin:18px auto 26px;padding:0 14px;color:var(--muted);
           <div class="reader-sub" id="readerPageLabel">যেকোনো গান খুলুন বা PDF পৃষ্ঠা লিখুন</div>
         </div>
         <div class="reader-group">
-          <button class="ghost" id="btnPrevSong">⟨ আগের গান</button>
-          <button class="ghost" id="btnNextSong">পরের গান ⟩</button>
+          <button class="gold-btn" id="readerAddSetlistBtn" style="padding:6px 10px;font-size:12px">+ সেটলিস্ট</button>
         </div>
       </div>
-      <div class="canvas-wrap" id="canvasWrap">
+
+      <!-- COLLAPSIBLE GUITAR CHORD & LIVE TRANSPOSER BAR -->
+      <div class="guitar-bar" id="readerGuitarBar" hidden>
+        <div class="guitar-controls">
+          <span><b>গায়কের স্কেল:</b>
+            <select id="gKeySelect">
+              <option value="C">C</option><option value="C#">C# / D♭</option><option value="D">D</option>
+              <option value="D#">D# / E♭</option><option value="E">E</option><option value="F">F</option>
+              <option value="F#">F# / G♭</option><option value="G" selected>G</option><option value="G#">G# / A♭</option>
+              <option value="A">A</option><option value="A#">A# / B♭</option><option value="B">B</option>
+            </select>
+          </span>
+          <span><b>ক্যাপো:</b>
+            <select id="gCapoSelect">
+              <option value="0">০ (খোলা)</option><option value="1">ফ্রেট ১</option><option value="2">ফ্রেট ২</option>
+              <option value="3">ফ্রেট ৩</option><option value="4">ফ্রেট ৪</option><option value="5">ফ্রেট ৫</option>
+              <option value="6">ফ্রেট ৬</option><option value="7">ফ্রেট ৭</option><option value="8">ফ্রেট ৮</option><option value="9">ফ্রেট ৯</option>
+            </select>
+          </span>
+          <span class="guitar-pill" id="gPlayShapePill">বাজাবেন: G শেপ</span>
+          <span class="guitar-pill" id="gStrumPill">স্ট্রামিং</span>
+          <button class="secondary" id="openChordEditorBtn" style="padding:4px 9px;font-size:12px;margin-left:auto">✎ কর্ড লিখুন / বদলান</button>
+        </div>
+        <div class="chord-lines" id="readerChordLines"></div>
+      </div>
+
+      <div class="canvas-wrap theme-crisp" id="canvasWrap">
         <div class="reader-msg" id="readerMsg">
           <h3>PDF লোড হয়নি</h3>
           <p>উপরের বোতামে ক্লিক করে PDF ফাইলটি নির্বাচন করুন।</p>
           <button class="gold-btn" id="msgLoadBtn">এই বইয়ের PDF বেছে নিন</button>
         </div>
+        <div id="continuousWrap" class="continuous-stack" hidden></div>
         <canvas id="pdfCanvas1" hidden></canvas>
         <canvas id="pdfCanvas2" hidden></canvas>
         <div id="customViewWrap" hidden style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%"></div>
@@ -470,6 +639,7 @@ footer{max-width:1260px;margin:18px auto 26px;padding:0 14px;color:var(--muted);
         <label class="check-row"><input type="checkbox" id="a4AutoCrop" checked> ফাঁকা মার্জিন ছাঁটুন (Auto-Crop)</label>
         <label class="check-row"><input type="checkbox" id="a4CleanScan" checked> স্পষ্ট কালি ও সাদা ব্যাকগ্রাউন্ড (Ink-Saver)</label>
         <label class="check-row"><input type="checkbox" id="a4ShowHeader" checked> উপরে গানের নাম ও স্কেল/তাল হেডার</label>
+        <label class="check-row"><input type="checkbox" id="a4IncludeChords" checked> 🎸 গিটার কর্ড ও ক্যাপো হেডারে ছাপান (যদি থাকে)</label>
 
         <div class="field" style="margin-top:8px">
           <label>হেডার নোট (স্কেল / তাল / রাগ)</label>
@@ -529,6 +699,24 @@ footer{max-width:1260px;margin:18px auto 26px;padding:0 14px;color:var(--muted);
       </div>
     </div>
     <div class="vol-grid" id="volGrid"></div>
+  </section>
+
+  <!-- 4B. LIVE SETLIST TAB -->
+  <section class="panel" id="setlist">
+    <div class="toolbar" style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <strong>🎤 লাইভ স্টেজ সেটলিস্ট (Live Performance Queue)</strong>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">গান সাজিয়ে নিন — "স্টেজ শো শুরু করুন" চাপলে ১ম গান ফুলস্ক্রিনে খুলবে এবং পরের গানে ১ ক্লিকে যাওয়া যাবে।</div>
+        </div>
+        <div class="reader-group">
+          <button class="ok-btn" id="startSetlistShowBtn">🎤 স্টেজ শো শুরু করুন</button>
+          <button class="gold-btn" id="exportSetlistPdfBtn">📚 সেটলিস্ট A4 PDF বই</button>
+          <button class="danger-btn" id="clearSetlistBtn">খালি করুন</button>
+        </div>
+      </div>
+    </div>
+    <div id="setlistResults" style="display:flex;flex-direction:column;gap:8px"></div>
   </section>
 
   <!-- 5. FAVORITES TAB -->
@@ -776,11 +964,230 @@ footer{max-width:1260px;margin:18px auto 26px;padding:0 14px;color:var(--muted);
   </div>
 </div>
 
+<!-- FULLSCREEN STAGE OVERLAY (SINGING + CONTROLLED AUTO-SCROLL!) -->
+<div class="stage-overlay" id="stageOverlay" hidden>
+  <div class="stage-top" id="stageTopBar">
+    <button class="secondary" id="stageExitBtn" style="padding:6px 10px">✕ বের হন</button>
+    <div class="stage-title-box">
+      <div class="stage-title" id="stageTitle">গান</div>
+      <div class="stage-meta" id="stageMeta">সতত ফুলস্ক্রিন ভিউ</div>
+    </div>
+    <div class="reader-group">
+      <button class="secondary" id="stagePrevSongBtn" style="padding:6px 9px" title="আগের গান">⟨</button>
+      <button class="secondary" id="stageNextSongBtn" style="padding:6px 9px" title="পরের গান">⟩</button>
+      <button class="ok-btn" id="stageToggleChordsBtn" style="padding:6px 9px">🎸 কর্ড</button>
+      <button class="gold-btn" id="stageOpenAudioBtn" style="padding:6px 9px">🎻 তানপুরা/তাল</button>
+      <select id="stageThemeSelect" style="padding:5px 7px;font-size:12px">
+        <option value="crisp">স্পষ্ট কালি</option>
+        <option value="dark">ডার্ক স্টেজ</option>
+        <option value="sepia">সেপিয়া</option>
+      </select>
+      <button class="secondary" id="stageZoomOut" style="padding:5px 8px">−</button>
+      <button class="secondary" id="stageZoomIn" style="padding:5px 8px">+</button>
+    </div>
+  </div>
+
+  <div class="stage-chord-strip" id="stageChordStrip" hidden>
+    <div class="guitar-controls" style="margin-bottom:5px">
+      <span class="guitar-pill" id="stKeyCapoPill">স্কেল</span>
+      <span class="guitar-pill" id="stStrumPill">স্ট্রামিং</span>
+      <button class="secondary" id="stCapoMinus" style="padding:2px 7px;font-size:11.5px">ক্যাপো −</button>
+      <button class="secondary" id="stCapoPlus" style="padding:2px 7px;font-size:11.5px">ক্যাপো +</button>
+      <button class="secondary" id="stEditChordsBtn" style="padding:2px 7px;font-size:11.5px;margin-left:auto">✎ কর্ড</button>
+    </div>
+    <div class="chord-lines" id="stageChordLines"></div>
+  </div>
+
+  <div class="stage-viewport theme-crisp" id="stageViewport"></div>
+
+  <div class="stage-bottom" id="stageBottomBar">
+    <div class="stage-prog-track"><div class="stage-prog-fill" id="stageProgFill"></div></div>
+    <div class="reader-group">
+      <button class="ok-btn" id="stagePlayBtn" style="padding:8px 14px;font-size:14px">▶ অটো-স্ক্রল</button>
+      <button class="secondary" id="stageTopBtn" style="padding:7px 10px" title="শুরুতে ফিরে যান">↺ শুরু</button>
+      <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:4px;cursor:pointer">
+        <input type="checkbox" id="stageCountdownChk" checked style="accent-color:#4ade80"> ৩ সে. কাউন্টডাউন
+      </label>
+    </div>
+    <div class="reader-group" style="flex:1;justify-content:flex-end;min-width:210px">
+      <button class="secondary" id="stageSlowBtn" style="padding:6px 10px">−</button>
+      <input type="range" id="stageSpeedRange" min="8" max="150" value="32" style="width:125px;accent-color:#d6a856">
+      <button class="secondary" id="stageFastBtn" style="padding:6px 10px">+</button>
+      <span id="stageSpeedVal" style="font-size:12px;font-weight:700;min-width:58px;text-align:center;color:#ffe7b8">গতি ৩২</span>
+      <button class="secondary" id="stageHideHudBtn" style="padding:6px 9px" title="কন্ট্রোল লুকান (স্ক্রিনে ট্যাপ করলেও ফিরবে)">👁</button>
+    </div>
+  </div>
+
+  <!-- FLOATING MINI CONTROLS WHEN HUD IS HIDDEN -->
+  <div class="stage-fab">
+    <button class="ok-btn" id="stageFabPlay">▶ / ⏸</button>
+    <button class="secondary" id="stageFabShow">☰ কন্ট্রোল</button>
+  </div>
+</div>
+
+<!-- 3-2-1 COUNTDOWN OVERLAY -->
+<div class="countdown-overlay" id="countdownOverlay" hidden>
+  <div class="countdown-num" id="countdownNum">৩</div>
+  <div style="font-size:15px;margin-top:8px">প্রস্তুত হোন — অটো-স্ক্রল শুরু হচ্ছে…</div>
+  <button class="danger-btn" id="cancelCountdownBtn" style="margin-top:16px">বাতিল</button>
+</div>
+
+<!-- FLOATING PRO AUDIO STUDIO DRAWER (TANPURA + TAAL METRONOME + RECORDER) -->
+<div class="studio-drawer" id="studioDrawer" hidden>
+  <h4>
+    <span>🎻 সিঙ্গার ও প্রডিউসার স্টুডিও</span>
+    <button class="secondary" id="closeStudioDrawer" style="padding:3px 8px">✕</button>
+  </h4>
+
+  <!-- 1. CLASSICAL 4-STRING TANPURA -->
+  <div class="studio-block">
+    <div class="studio-block-head">
+      <span>🎻 তানপুরা ড্রোন (৪ তার)</span>
+      <button class="ok-btn" id="tanpuraToggleBtn" style="padding:5px 11px;font-size:12px">▶ চালু করুন</button>
+    </div>
+    <div class="inline-2" style="margin-bottom:6px">
+      <div>
+        <label style="font-size:11px;color:var(--muted);font-weight:700">স্কেল (সা)</label>
+        <select id="tanpuraKey" style="width:100%;padding:5px 7px;font-size:12.5px">
+          <option value="C">C (সাদা ১)</option><option value="C#">C# (কালো ১)</option><option value="D">D (সাদা ২)</option>
+          <option value="D#">D# / E♭ (কালো ২)</option><option value="E">E (সাদা ৩)</option><option value="F">F (সাদা ৪)</option>
+          <option value="F#">F# (কালো ৩)</option><option value="G" selected>G (সাদা ৫)</option><option value="G#">G# / A♭ (কালো ৪)</option>
+          <option value="A">A (সাদা ৬)</option><option value="A#">A# / B♭ (কালো ৫)</option><option value="B">B (সাদা ৭)</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;color:var(--muted);font-weight:700">১ম তার</label>
+        <select id="tanpuraString1" style="width:100%;padding:5px 7px;font-size:12.5px">
+          <option value="7" selected>পা (পঞ্চম)</option>
+          <option value="5">মা (মধ্যম)</option>
+          <option value="11">নি (নিষাদ)</option>
+        </select>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;font-size:11.5px">
+      <span>ভলিউম</span>
+      <input type="range" id="tanpuraVol" min="0.05" max="1" step="0.05" value="0.45" style="flex:1;accent-color:var(--green)">
+      <span>টিউন</span>
+      <input type="range" id="tanpuraCents" min="-40" max="40" step="2" value="0" style="width:64px;accent-color:var(--gold)">
+      <span id="tanpuraCentsVal" style="min-width:28px">0c</span>
+    </div>
+  </div>
+
+  <!-- 2. RABINDRA SANGEET TAAL METRONOME -->
+  <div class="studio-block">
+    <div class="studio-block-head">
+      <span>🥁 রবীন্দ্রসঙ্গীত তাল মেট্রোনোম</span>
+      <button class="blue-btn" id="metroToggleBtn" style="padding:5px 11px;font-size:12px">▶ চালু করুন</button>
+    </div>
+    <div class="inline-2" style="margin-bottom:6px">
+      <div>
+        <label style="font-size:11px;color:var(--muted);font-weight:700">তাল</label>
+        <select id="metroTaal" style="width:100%;padding:5px 7px;font-size:12.5px">
+          <option value="dadra">দাদরা (৬ মাত্রা · ৩+৩)</option>
+          <option value="kaharba">কাহারবা (৮ মাত্রা · ৪+৪)</option>
+          <option value="jhaptal">ঝাঁপতাল (১০ মাত্রা · ২+৩+২+৩)</option>
+          <option value="ektal">একতাল (১২ মাত্রা · ৩+৩+৩+৩)</option>
+          <option value="trital">ত্রিতাল (১৬ মাত্রা · ৪+৪+৪+৪)</option>
+          <option value="teora">তেওড়া (৭ মাত্রা · ৩+২+২)</option>
+          <option value="rupak">রূপকড়া (৮ মাত্রা · ৩+২+৩)</option>
+          <option value="jhampak">ঝম্পক (৫ মাত্রা · ৩+২)</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:11px;color:var(--muted);font-weight:700">লয় (BPM): <b id="metroBpmVal">92</b></label>
+        <div style="display:flex;gap:4px;align-items:center">
+          <input type="range" id="metroBpm" min="40" max="200" value="92" style="flex:1;accent-color:var(--blue)">
+          <button class="secondary" id="tapTempoBtn" style="padding:4px 7px;font-size:11px">Tap</button>
+        </div>
+      </div>
+    </div>
+    <div class="beat-strip" id="metroBeatStrip"></div>
+  </div>
+
+  <!-- 3. REHEARSAL VOICE / GUITAR RECORDER -->
+  <div class="studio-block" style="margin-bottom:0">
+    <div class="studio-block-head">
+      <span>🎙️ রিহার্সাল ভয়েস রেকর্ডার</span>
+      <span id="recTimer" style="font-size:12px;color:var(--muted)">০০:০০</span>
+    </div>
+    <div class="reader-group">
+      <button class="danger-btn" id="recToggleBtn" style="padding:6px 11px;font-size:12px">● রেকর্ড শুরু</button>
+      <a id="recDownloadLink" hidden download="Rabindra_Rehearsal.webm" style="text-decoration:none">
+        <button type="button" class="gold-btn" style="padding:6px 10px;font-size:12px">⬇ অডিও সেভ</button>
+      </a>
+    </div>
+    <audio id="recAudioPlayer" controls hidden style="width:100%;height:34px;margin-top:8px"></audio>
+  </div>
+</div>
+
+<!-- GUITAR CHORD EDITOR MODAL -->
+<div class="modal-backdrop" id="chordEditorModal">
+  <div class="modal" style="max-width:520px">
+    <h3>🎸 গিটার কর্ড ও গায়কি সেটিংস <button class="secondary" id="closeChordEdX" style="padding:4px 9px">✕</button></h3>
+    <div id="chordEdSongName" style="font-size:13.5px;font-weight:700;color:var(--green);margin-bottom:10px"></div>
+    <div class="inline-2">
+      <div class="field">
+        <label>গায়কের স্কেল (Vocal Key)</label>
+        <select id="ceKey">
+          <option value="C">C</option><option value="C#">C# / D♭</option><option value="D">D</option>
+          <option value="D#">D# / E♭</option><option value="E">E</option><option value="F">F</option>
+          <option value="F#">F# / G♭</option><option value="G">G</option><option value="G#">G# / A♭</option>
+          <option value="A">A</option><option value="A#">A# / B♭</option><option value="B">B</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>ক্যাপো ফ্রেট (Capo)</label>
+        <select id="ceCapo">
+          <option value="0">০ (খোলা)</option><option value="1">১</option><option value="2">২</option><option value="3">৩</option>
+          <option value="4">৪</option><option value="5">৫</option><option value="6">৬</option><option value="7">৭</option><option value="8">৮</option><option value="9">৯</option>
+        </select>
+      </div>
+    </div>
+    <div class="inline-2">
+      <div class="field">
+        <label>তাল</label>
+        <select id="ceTaal">
+          <option value="dadra">দাদরা (৬)</option><option value="kaharba">কাহারবা (৮)</option>
+          <option value="jhaptal">ঝাঁপতাল (১০)</option><option value="ektal">একতাল (১২)</option>
+          <option value="trital">ত্রিতাল (১৬)</option><option value="teora">তেওড়া (৭)</option>
+          <option value="rupak">রূপকড়া (৮)</option><option value="jhampak">ঝম্পক (৫)</option>
+        </select>
+      </div>
+      <div class="field"><label>লয় (BPM)</label><input id="ceBpm" type="number" min="40" max="200" value="92"></div>
+    </div>
+    <div class="field">
+      <label>স্ট্রামিং প্যাটার্ন (Strumming)</label>
+      <input id="ceStrum" type="text" placeholder="যেমন: D - DU - D (দাদরা ৬ মাত্রা)">
+    </div>
+    <div class="field">
+      <label>কর্ড প্রগ্রেশন (মূল গায়কের স্কেলে লিখুন — ক্যাপো দিলে স্বয়ংক্রিয় ট্রান্সপোজ হবে)</label>
+      <textarea id="ceChords" rows="5" placeholder="স্থায়ী: | G | Em | C | D | G |&#10;অন্তরা: | C | G | Am | D | G |&#10;সঞ্চারী: | Em | Bm | C | D | G |"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="secondary" id="ceClearBtn" style="margin-right:auto">রিসেট</button>
+      <button class="secondary" id="closeChordEd">বাতিল</button>
+      <button class="ok-btn" id="saveChordEd">সংরক্ষণ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- GUITAR FRETBOARD DIAGRAM POPUP -->
+<div class="modal-backdrop" id="fretboardModal">
+  <div class="modal" style="max-width:300px;text-align:center">
+    <h3><span id="fbChordTitle">G</span><button class="secondary" id="closeFbX" style="padding:3px 8px">✕</button></h3>
+    <div class="chord-diagram-box">
+      <div id="fbSvgHost"></div>
+      <div id="fbChordNotes" style="font-size:12px;color:var(--muted)"></div>
+      <button class="gold-btn" id="fbStrumBtn" style="justify-content:center;width:100%">🔊 গিটারে বাজিয়ে শুনুন</button>
+    </div>
+  </div>
+</div>
+
 <!-- MULTI-PAGE A4 PRINT STAGE -->
 <div id="printStage"></div>
 
 <footer>
-  <b>রবীন্দ্র স্বরবিতান প্রো v5:</b> ৪৯৪টি যাচাইকৃত গান · কোনো পাতা কাটা ছাড়াই ১-পাতা ও মাল্টি-পেজ A4 PDF · প্রকৃত অফলাইন ক্যাশ যাচাই · ব্রাউজার IndexedDB স্টোরেজ কোটা মনিটরিং।
+  <b>রবীন্দ্র স্বরবিতান প্রো v6 (Stage & Guitar Studio):</b> ৪৯৪টি যাচাইকৃত গান · কোনো পাতা কাটা ছাড়াই ১-পাতা ও মাল্টি-পেজ A4 PDF · প্রকৃত অফলাইন ক্যাশ যাচাই · ব্রাউজার IndexedDB স্টোরেজ কোটা মনিটরিং।
 </footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -862,6 +1269,12 @@ let marks = state.marks || [];
 let recent = state.recent || [];
 let songNotes = state.notes || {};
 let songOverrides = state.overrides || {}; // { [id]: { pdf?, endPdf?, status? } }
+let songChords = state.chords || {};       // { [id]: { key, capo, taal, bpm, strum, chords } }
+let scrollSpeeds = state.speeds || {};     // { [id]: pxPerSec }
+let setlist = state.setlist || [];         // [songId, ...]
+let readerViewMode = "continuous";         // "continuous" | "single" | "spread"
+let readerAutoCrop = true;
+const GUITAR_PRESETS = {"আকাশ ভরা সূর্য তারা": {"key": "G", "capo": 0, "taal": "kaharba", "bpm": 96, "strum": "D - DU - UDU (কাহারবা ৪/৪)", "chords": "স্থায়ী: | G | Em | C | D | G | C | D | G |\nঅন্তরা: | G | Bm | C | G | Em | Am | D | G |\nসঞ্চারী: | C | G | Am | D | G | Em | D | G |"}, "আগুনের পরশমণি": {"key": "C", "capo": 0, "taal": "dadra", "bpm": 84, "strum": "D - DU - D (দাদরা ৬ মাত্রা)", "chords": "স্থায়ী: | C | F | G | C | Am | Dm | G | C |\nঅন্তরা: | F | C | G | C | Am | F | G | C |\nসঞ্চারী: | G | C | Dm | G | F | G | C |"}, "পুরানো সেই দিনের কথা": {"key": "G", "capo": 0, "taal": "kaharba", "bpm": 92, "strum": "D - DU - UDU (কাহারবা ৪/৪)", "chords": "স্থায়ী: | G | C | D | G | Em | C | D | G |\nঅন্তরা: | G | D | Em | C | G | D | G |"}, "ভালোবাসি ভালোবাসি": {"key": "G", "capo": 0, "taal": "dadra", "bpm": 98, "strum": "D - DU - D (দাদরা ৬ মাত্রা)", "chords": "স্থায়ী: | G | C | D | G | Em | Am | D | G |\nঅন্তরা: | G | Bm | C | D | Am | D | G |\nসঞ্চারী: | C | G | Em | Am | D | G |"}, "ভেঙে মোর ঘরের চাবি": {"key": "D", "capo": 0, "taal": "dadra", "bpm": 102, "strum": "D - DU - D (দাদরা ৬ মাত্রা)", "chords": "স্থায়ী: | D | G | A | D | Bm | Em | A | D |\nঅন্তরা: | G | D | A | D | Bm | G | A | D |\nসঞ্চারী: | Em | A | D | Bm | G | A | D |"}, "আমার হিয়ার মাঝে": {"key": "C", "capo": 0, "taal": "kaharba", "bpm": 86, "strum": "D - DU - UDU (কাহারবা ৪/৪)", "chords": "স্থায়ী: | C | Am | F | G | C | F | G | C |\nঅন্তরা: | F | C | Dm | G | Am | F | G | C |\nসঞ্চারী: | G | F | C | Am | Dm | G | C |"}, "আজ জ্যোৎস্নারাতে সবাই গেছে বনে": {"key": "E", "capo": 0, "taal": "dadra", "bpm": 90, "strum": "D - DU - D (দাদরা ৩/৪)", "chords": "স্থায়ী: | E | A | B | E | C#m | A | B | E |\nঅন্তরা: | A | E | B | E | C#m | F#m | B | E |\nসঞ্চারী: | B | A | E | C#m | F#m | B | E |"}, "আজি ঝরো ঝরো মুখর বাদরদিনে": {"key": "Am", "capo": 0, "taal": "dadra", "bpm": 96, "strum": "D - DU - D (দাদরা ৬ মাত্রা)", "chords": "স্থায়ী: | Am | G | F | E | Am | Dm | E | Am |\nঅন্তরা: | C | G | F | Am | Dm | G | E | Am |\nসঞ্চারী: | F | C | Dm | E | Am | G | E | Am |"}, "ক্লান্তি আমার ক্ষমা করো": {"key": "C", "capo": 0, "taal": "ektal", "bpm": 76, "strum": "Arpeggio / Slow D - U - D (একতাল)", "chords": "স্থায়ী: | C | F | G | C | Am | Dm | G | C |\nঅন্তরা: | F | G | C | Am | Dm | G | C |"}, "আনন্দলোকে মঙ্গলালোকে": {"key": "G", "capo": 0, "taal": "dadra", "bpm": 100, "strum": "D - DU - D (দাদরা ৬ মাত্রা)", "chords": "স্থায়ী: | G | C | D | G | Em | C | D | G |\nঅন্তরা: | C | G | D | G | Am | D | G |"}, "মনে রবে কি না রবে আমারে": {"key": "C", "capo": 0, "taal": "dadra", "bpm": 84, "strum": "D - DU - D (দাদরা ৩/৪)", "chords": "স্থায়ী: | C | Am | F | G | C | Dm | G | C |\nঅন্তরা: | F | C | G | Am | Dm | G | C |"}, "আমার সোনার বাংলা": {"key": "G", "capo": 0, "taal": "dadra", "bpm": 96, "strum": "D - DU - D (দাদরা ৬ মাত্রা)", "chords": "স্থায়ী: | G | C | G | D | G | C | D | G |\nঅন্তরা: | G | Em | C | D | G | C | D | G |"}, "তোমারেই করিয়াছি জীবনের ধ্রুবতারা": {"key": "D", "capo": 0, "taal": "kaharba", "bpm": 88, "strum": "D - DU - UDU (কাহারবা)", "chords": "স্থায়ী: | D | G | A | D | Bm | Em | A | D |\nঅন্তরা: | G | A | D | Bm | Em | A | D |"}, "তুমি রবে নীরবে": {"key": "C", "capo": 0, "taal": "dadra", "bpm": 82, "strum": "Soft Fingerpick / D - DU - D (দাদরা)", "chords": "স্থায়ী: | C | Em | F | G | Am | F | G | C |\nঅন্তরা: | F | C | Dm | G | Am | F | G | C |"}, "বড়ো আশা করে এসেছি গো": {"key": "D", "capo": 0, "taal": "ektal", "bpm": 78, "strum": "Slow D - D - UDU (একতাল)", "chords": "স্থায়ী: | D | Bm | G | A | D | Em | A | D |\nঅন্তরা: | G | D | A | D | Bm | G | A | D |"}, "মাঝে মাঝে তব দেখা পাই": {"key": "G", "capo": 0, "taal": "dadra", "bpm": 84, "strum": "D - DU - D (দাদরা)", "chords": "স্থায়ী: | G | Em | C | D | G | Am | D | G |\nঅন্তরা: | C | G | Em | D | Am | D | G |"}, "যখন পড়বে না মোর": {"key": "A", "capo": 0, "taal": "dadra", "bpm": 88, "strum": "D - DU - D (দাদরা ৬ মাত্রা)", "chords": "স্থায়ী: | A | D | E | A | F#m | D | E | A |\nঅন্তরা: | D | A | E | A | F#m | Bm | E | A |"}, "তবু মনে রেখো": {"key": "C", "capo": 0, "taal": "trital", "bpm": 82, "strum": "Arpeggio / Slow D - UDU (ত্রিতাল)", "chords": "স্থায়ী: | C | Am | Dm | G | C | F | G | C |\nঅন্তরা: | F | G | C | Am | Dm | G | C |"}, "ওরে গৃহবাসী": {"key": "G", "capo": 0, "taal": "kaharba", "bpm": 108, "strum": "D - DU - UDU (কাহারবা)", "chords": "স্থায়ী: | G | C | D | G | Em | C | D | G |\nঅন্তরা: | C | G | Am | D | G | C | D | G |"}, "ফাগুন হাওয়ায় হাওয়ায়": {"key": "G", "capo": 0, "taal": "dadra", "bpm": 100, "strum": "D - DU - D (দাদরা ৬ মাত্রা)", "chords": "স্থায়ী: | G | C | G | D | Em | C | D | G |\nঅন্তরা: | C | G | D | G | Am | D | G |"}, "এসো হে বৈশাখ": {"key": "C", "capo": 0, "taal": "kaharba", "bpm": 104, "strum": "D - D - UDU (কাহারবা ৪/৪)", "chords": "স্থায়ী: | C | F | G | C | Am | F | G | C |\nঅন্তরা: | F | G | C | Am | Dm | G | C |"}, "আমার মুক্তি আলোয় আলোয়": {"key": "D", "capo": 0, "taal": "dadra", "bpm": 98, "strum": "D - DU - D (দাদরা ৬ মাত্রা)", "chords": "স্থায়ী: | D | G | A | D | Bm | G | A | D |\nঅন্তরা: | G | D | Em | A | D | G | A | D |"}, "সেদিন দুজনে দুলেছিনু বনে": {"key": "G", "capo": 0, "taal": "dadra", "bpm": 92, "strum": "D - DU - D (দাদরা)", "chords": "স্থায়ী: | G | Em | C | D | G | Am | D | G |\nঅন্তরা: | C | D | G | Em | Am | D | G |"}, "তুমি সন্ধ্যার মেঘমালা": {"key": "C", "capo": 0, "taal": "dadra", "bpm": 80, "strum": "Soft Fingerpick / D - DU - D", "chords": "স্থায়ী: | C | Am | F | G | C | Dm | G | C |\nঅন্তরা: | F | C | Am | G | Dm | G | C |"}, "ভালোবেসে সখী নিভৃতে যতনে": {"key": "D", "capo": 0, "taal": "dadra", "bpm": 88, "strum": "D - DU - D (দাদরা ৬ মাত্রা)", "chords": "স্থায়ী: | D | G | A | D | Bm | Em | A | D |\nঅন্তরা: | G | D | A | Bm | Em | A | D |"}, "আলো আমার আলো ওগো": {"key": "G", "capo": 0, "taal": "kaharba", "bpm": 104, "strum": "D - DU - UDU (কাহারবা)", "chords": "স্থায়ী: | G | C | D | G | Em | C | D | G |\nঅন্তরা: | C | G | D | G | Em | Am | D | G |"}, "আনন্দধারা বহিছে ভুবনে": {"key": "G", "capo": 0, "taal": "trital", "bpm": 92, "strum": "D - DU - UDU (ত্রিতাল / ৪/৪)", "chords": "স্থায়ী: | G | C | D | G | Em | Am | D | G |\nঅন্তরা: | C | G | D | G | Bm | C | D | G |"}, "চক্ষে আমার তৃষ্ণা": {"key": "Em", "capo": 0, "taal": "kaharba", "bpm": 96, "strum": "D - DU - UDU (কাহারবা)", "chords": "স্থায়ী: | Em | D | C | B7 | Em | Am | B7 | Em |\nঅন্তরা: | G | D | C | Em | Am | D | B7 | Em |"}, "প্রাণ চায় চক্ষু না চায়": {"key": "G", "capo": 0, "taal": "dadra", "bpm": 94, "strum": "D - DU - D (দাদরা)", "chords": "স্থায়ী: | G | Em | C | D | G | Am | D | G |\nঅন্তরা: | C | D | G | Em | Am | D | G |"}, "হৃদয়ের এ কূল ও কূল": {"key": "A", "capo": 0, "taal": "dadra", "bpm": 96, "strum": "D - DU - D (দাদরা)", "chords": "স্থায়ী: | A | D | E | A | F#m | D | E | A |\nঅন্তরা: | D | E | A | F#m | Bm | E | A |"}, "তোমায় নতুন করে পাবো বলে": {"key": "C", "capo": 0, "taal": "dadra", "bpm": 92, "strum": "D - DU - D (দাদরা)", "chords": "স্থায়ী: | C | F | G | C | Am | Dm | G | C |\nঅন্তরা: | F | C | G | C | Am | F | G | C |"}, "একটুকু ছোঁওয়া লাগে": {"key": "G", "capo": 0, "taal": "kaharba", "bpm": 94, "strum": "D - DU - UDU (কাহারবা)", "chords": "স্থায়ী: | G | C | D | G | Em | Am | D | G |\nঅন্তরা: | C | G | Em | D | Am | D | G |"}, "মন মোর মেঘের সঙ্গী": {"key": "C", "capo": 0, "taal": "kaharba", "bpm": 102, "strum": "D - DU - UDU (কাহারবা)", "chords": "স্থায়ী: | C | Am | F | G | C | Dm | G | C |\nঅন্তরা: | F | G | C | Am | Dm | G | C |"}, "আমার পরান যাহা চায়": {"key": "G", "capo": 0, "taal": "dadra", "bpm": 86, "strum": "D - DU - D (দাদরা)", "chords": "স্থায়ী: | G | Em | C | D | G | C | D | G |\nঅন্তরা: | C | G | Em | Am | D | G |"}, "তুমি কেমন করে গান করো": {"key": "D", "capo": 0, "taal": "dadra", "bpm": 84, "strum": "D - DU - D (দাদরা)", "chords": "স্থায়ী: | D | G | A | D | Bm | Em | A | D |\nঅন্তরা: | G | D | Em | A | Bm | G | A | D |"}};
 
 let pdfDocs = { sresto: null, swara: null, extra: null };
 let pdfSavedInDb = { sresto: false, swara: false, extra: false };
@@ -893,7 +1306,7 @@ let validatedBulkRows = null;
 function saveState(){
   try{
     localStorage.setItem(LS_KEY, JSON.stringify({
-      favs, marks, recent, custom: customSongs, notes: songNotes, overrides: songOverrides
+      favs, marks, recent, custom: customSongs, notes: songNotes, overrides: songOverrides, chords: songChords, speeds: scrollSpeeds, setlist
     }));
   }catch(err){
     showStorageAlert("লোকাল স্টোরেজে সংরক্ষণ ব্যর্থ হয়েছে", "আপনার ব্রাউজারের localStorage পূর্ণ বা সীমাবদ্ধ (" + err.message + ")। অনুগ্রহ করে JSON ব্যাকআপ ডাউনলোড করে রাখুন।");
@@ -1270,7 +1683,9 @@ function songCardHtml(s){
     </div>
     <div class="song-actions">
       <button data-open="${esc(s.id)}">খুলুন</button>
-      <button class="blue-btn" data-a4="${esc(s.id)}">🖨️ A4 PDF</button>
+      <button class="gold-btn" data-stage="${esc(s.id)}" title="ফুলস্ক্রিন অটো-স্ক্রল ও গিটার কর্ড">🎤 স্টেজ</button>
+      <button class="blue-btn" data-a4="${esc(s.id)}">🖨️ A4</button>
+      <button class="secondary" data-set="${esc(s.id)}" title="স্টেজ সেটলিস্টে যোগ/বাদ দিন">${setlist.includes(s.id)?"✓ সেট":"＋ সেট"}</button>
       <button class="fav-btn${isFav?" on":""}" data-fav="${esc(s.id)}">${isFav?"★":"☆"}</button>
       <button class="secondary" data-meta="${esc(s.id)}" title="পৃষ্ঠা সীমা / স্ট্যাটাস / নোট">✎</button>
       ${s.custom ? `<button class="danger-btn" data-del="${esc(s.id)}" title="মুছুন">✕</button>` : ""}
@@ -1288,6 +1703,13 @@ function bindCardEvents(container){
   container.querySelectorAll("[data-open]").forEach(b => b.onclick = () => {
     const s = ALL_SONGS.find(x => x.id === b.dataset.open);
     if(s) openSong(s);
+  });
+  container.querySelectorAll("[data-stage]").forEach(b => b.onclick = () => {
+    const s = ALL_SONGS.find(x => x.id === b.dataset.stage);
+    if(s) openStageMode(s);
+  });
+  container.querySelectorAll("[data-set]").forEach(b => b.onclick = () => {
+    toggleSetlist(b.dataset.set);
   });
   container.querySelectorAll("[data-a4]").forEach(b => b.onclick = () => {
     const s = ALL_SONGS.find(x => x.id === b.dataset.a4);
@@ -1415,6 +1837,7 @@ function updateCounters(){
   $("statVerified").textContent = EN2BN(ALL_SONGS.filter(x => x.status === "verified").length);
   $("statFavs").textContent = EN2BN(favs.length);
   $("tabCntLib").textContent = EN2BN(ALL_SONGS.length);
+  $("tabCntSet").textContent = EN2BN(setlist.length);
   $("tabCntFav").textContent = EN2BN(favs.length);
   $("tabCntMark").textContent = EN2BN(marks.length);
 }
@@ -1503,6 +1926,7 @@ function handlePdfFile(bookKey, file){
 function switchTab(id){
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
   document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === id));
+  if(id === "setlist") renderSetlist();
   if(id === "favs") renderFavs();
   if(id === "marks") renderMarks();
   if(id === "recent") renderRecent();
@@ -1551,40 +1975,126 @@ async function renderSinglePdfCanvas(doc, pageNo, canvas, targetW){
   await task.promise;
 }
 
+let continuousRenderToken = 0;
+
+async function renderContinuousSongInto(container, song, targetW, doCrop, zoomMul = 1){
+  const token = ++continuousRenderToken;
+  container.innerHTML = `<div class="reader-msg" style="padding:24px">সম্পূর্ণ গান প্রস্তুত হচ্ছে…</div>`;
+
+  if(song && song.type === "lyrics"){
+    const note = songNotes[song.id] || song.metaNote || "";
+    const fs = Math.round(17 * Math.max(0.75, Math.min(2.0, zoomMul)));
+    container.innerHTML = `<div class="text-reader-sheet" style="max-width:860px;font-size:${fs}px">
+      <h2>${esc(song.title)}</h2>
+      <div class="text-reader-meta">
+        ${song.parjay ? `<span><b>পর্যায়:</b> ${esc(song.parjay)}</span>` : ""}
+        ${note ? `<span><b>নোট:</b> ${esc(note)}</span>` : ""}
+      </div>
+      <div class="text-reader-lyrics" style="font-size:${fs}px">${esc(song.lyrics || "")}</div>
+      ${song.swaraText ? `<div class="text-reader-swara">${esc(song.swaraText)}</div>` : ""}
+    </div>`;
+    return;
+  }
+
+  if(song && song.type === "images"){
+    const imgs = (await idbGet("songImages", song.id)) || [];
+    if(token !== continuousRenderToken) return;
+    if(!imgs.length){ container.innerHTML = `<div class="reader-msg"><h3>ছবি পাওয়া যায়নি</h3></div>`; return; }
+    container.innerHTML = "";
+    for(let i = 0; i < imgs.length; i++){
+      const el = await new Promise((res, rej) => { const im = new Image(); im.onload=()=>res(im); im.onerror=rej; im.src=imgs[i].dataUrl; });
+      if(token !== continuousRenderToken) return;
+      const c = document.createElement("canvas"); c.width = el.naturalWidth; c.height = el.naturalHeight;
+      c.getContext("2d").drawImage(el, 0, 0);
+      const finalC = doCrop ? autoCropAndClean(c, true, false) : c;
+      const dispW = Math.floor(Math.min(1100, targetW) * zoomMul);
+      finalC.style.width = dispW + "px";
+      finalC.style.maxWidth = zoomMul <= 1.02 ? "100%" : "none";
+      finalC.style.height = "auto";
+      container.appendChild(finalC);
+    }
+    return;
+  }
+
+  // PDF Song (full range from startPdf to endPdf seamlessly stacked!)
+  const bookKey = song ? song.book : activeBook;
+  const doc = pdfDocs[bookKey];
+  if(!doc){
+    container.innerHTML = `<div class="reader-msg"><h3>${BOOKS[bookKey].name} লোড হয়নি</h3><p>উপরের বোতাম থেকে PDF সংযুক্ত করুন।</p></div>`;
+    return;
+  }
+  const startP = song ? song.pdf : currentPage;
+  const endP = song ? Math.min(doc.numPages, Math.max(song.pdf, song.endPdf || song.pdf)) : startP;
+  const totalPages = endP - startP + 1;
+  container.innerHTML = "";
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+  const fitW = Math.max(280, Math.min(1060, targetW));
+
+  for(let p = startP; p <= endP; p++){
+    if(token !== continuousRenderToken) return;
+    const page = await doc.getPage(p);
+    if(token !== continuousRenderToken) return;
+    const base = page.getViewport({ scale: 1 });
+    // Render crisp enough for clean auto-crop and sharp Bengali swaralipi
+    const renderScale = Math.min(2.6, Math.max(1.5, (fitW * dpr * Math.max(1, zoomMul)) / base.width));
+    const vp = page.getViewport({ scale: renderScale });
+    const raw = document.createElement("canvas");
+    raw.width = Math.floor(vp.width); raw.height = Math.floor(vp.height);
+    await page.render({ canvasContext: raw.getContext("2d"), viewport: vp }).promise;
+    if(token !== continuousRenderToken) return;
+
+    const finalC = doCrop ? autoCropAndClean(raw, true, false) : raw;
+    if(finalC !== raw){ raw.width = 0; raw.height = 0; }
+
+    const box = document.createElement("div");
+    box.className = "continuous-page-box";
+    if(totalPages > 1){
+      const tag = document.createElement("div");
+      tag.className = "page-seam-tag";
+      tag.textContent = `পাতা ${EN2BN(p - startP + 1)} / ${EN2BN(totalPages)} (PDF ${EN2BN(p)})`;
+      box.appendChild(tag);
+    }
+    const dispW = Math.floor(fitW * zoomMul);
+    finalC.style.width = dispW + "px";
+    finalC.style.maxWidth = zoomMul <= 1.02 ? "100%" : "none";
+    finalC.style.height = "auto";
+    box.appendChild(finalC);
+    container.appendChild(box);
+  }
+}
+
 async function renderReader(){
-  const c1 = $("pdfCanvas1"), c2 = $("pdfCanvas2"), msg = $("readerMsg"), customWrap = $("customViewWrap");
+  const c1 = $("pdfCanvas1"), c2 = $("pdfCanvas2"), msg = $("readerMsg"), customWrap = $("customViewWrap"), contWrap = $("continuousWrap");
+  const wrap = $("canvasWrap");
   for(const t of renderTasks){ try{ t.cancel(); }catch(e){} }
   renderTasks = [];
 
+  // Update Guitar bar & Setlist button
+  updateReaderGuitarBar();
+  $("readerAddSetlistBtn").textContent = (currentSong && setlist.includes(currentSong.id)) ? "✓ সেটলিস্টে আছে" : "+ সেটলিস্ট";
+  $("readerAddSetlistBtn").hidden = !currentSong;
+
+  // Sync Tanpura & Metronome defaults if user hasn't started them yet
+  if(currentSong) syncAudioDefaultsToSong(currentSong);
+
+  // Case A: Custom Image Song or Lyrics Song
   if(currentSong && currentSong.type !== "pdf"){
-    c1.hidden = true; c2.hidden = true; msg.hidden = true;
+    wrap.classList.add("continuous-mode");
+    c1.hidden = true; c2.hidden = true; msg.hidden = true; contWrap.hidden = true;
     customWrap.hidden = false; customWrap.style.display = "flex";
     const note = songNotes[currentSong.id] || currentSong.metaNote || "";
     $("readerSongTitle").textContent = currentSong.title;
     $("readerPageLabel").textContent = `${currentSong.parjay || ""}${note ? " · " + note : ""}`;
     if(currentSong.type === "images"){
-      customWrap.innerHTML = `<div class="reader-msg">ছবি লোড হচ্ছে…</div>`;
-      const imgs = await idbGet("songImages", currentSong.id);
-      if(!imgs || !imgs.length){
-        customWrap.innerHTML = `<div class="reader-msg"><h3>ছবি পাওয়া যায়নি</h3><p>গানটি সম্পাদনা করে আবার ছবি যুক্ত করুন।</p></div>`;
-      } else {
-        const wStyle = zoomScale === -1 ? "max-width:100%" : `width:${Math.round(zoomScale*720)}px;max-width:none`;
-        customWrap.innerHTML = imgs.map((im, i) => `<img class="img-page" src="${im.dataUrl}" style="${wStyle}" alt="Page ${i+1}">`).join("");
-      }
+      await renderContinuousSongInto(customWrap, currentSong, wrap.clientWidth - 16, readerAutoCrop, zoomScale === -1 ? 1 : zoomScale);
     } else {
-      customWrap.innerHTML = `<div class="text-reader-sheet">
-        <h2>${esc(currentSong.title)}</h2>
-        <div class="text-reader-meta">
-          ${currentSong.parjay ? `<span><b>পর্যায়:</b> ${esc(currentSong.parjay)}</span>` : ""}
-          ${note ? `<span><b>রাগ / তাল / স্কেল:</b> ${esc(note)}</span>` : ""}
-        </div>
-        <div class="text-reader-lyrics">${esc(currentSong.lyrics || "")}</div>
-        ${currentSong.swaraText ? `<div class="text-reader-swara"><b>স্বরলিপি / কর্ড:</b>\n${esc(currentSong.swaraText)}</div>` : ""}
-      </div>`;
+      await renderContinuousSongInto(customWrap, currentSong, wrap.clientWidth - 16, false, zoomScale === -1 ? 1 : zoomScale);
     }
     return;
   }
 
+  // Case B: PDF Song or Page
   customWrap.hidden = true; customWrap.style.display = "none";
   const doc = pdfDocs[activeBook];
   const total = BOOKS[activeBook].pages || 1;
@@ -1601,17 +2111,32 @@ async function renderReader(){
   }
 
   if(!doc){
-    c1.hidden = true; c2.hidden = true; msg.hidden = false;
+    wrap.classList.remove("continuous-mode");
+    c1.hidden = true; c2.hidden = true; contWrap.hidden = true; msg.hidden = false;
     $("readerPageLabel").textContent = `${BOOKS[activeBook].name} — PDF সংযুক্ত নয়`;
     msg.querySelector("h3").textContent = `${BOOKS[activeBook].name} লোড হয়নি`;
     return;
   }
 
-  msg.hidden = true; c1.hidden = false;
-  const wrap = $("canvasWrap");
-  const twoUp = spreadMode && wrap.clientWidth > 860 && currentPage < total;
+  msg.hidden = true;
+  // Continuous Full-Song Mode (DEFAULT for songs — zero breaking swaralipi!)
+  if(readerViewMode === "continuous" && currentSong){
+    wrap.classList.add("continuous-mode");
+    c1.hidden = true; c2.hidden = true; contWrap.hidden = false;
+    const endP = Math.min(doc.numPages, Math.max(currentSong.pdf, currentSong.endPdf || currentSong.pdf));
+    $("readerPageLabel").textContent = `${BOOKS[activeBook].short} · সম্পূর্ণ গান (PDF ${EN2BN(currentSong.pdf)}–${EN2BN(endP)}) · সতত ভিউ`;
+    const zMul = zoomScale === -1 ? 1 : zoomScale;
+    await renderContinuousSongInto(contWrap, currentSong, wrap.clientWidth - 16, readerAutoCrop, zMul);
+    wrap.scrollTop = 0;
+    return;
+  }
+
+  // Page-by-page or 2-page spread mode
+  wrap.classList.remove("continuous-mode");
+  contWrap.hidden = true; c1.hidden = false;
+  const twoUp = (readerViewMode === "spread") && wrap.clientWidth > 860 && currentPage < total;
   c2.hidden = !twoUp;
-  const availW = twoUp ? (wrap.clientWidth - 42)/2 : (wrap.clientWidth - 28);
+  const availW = twoUp ? (wrap.clientWidth - 42)/2 : (wrap.clientWidth - 20);
   const labelEnd = twoUp ? `–${EN2BN(currentPage+1)}` : "";
   $("readerPageLabel").textContent = `${BOOKS[activeBook].name} · PDF পৃষ্ঠা ${EN2BN(currentPage)}${labelEnd} / ${EN2BN(total)}`;
 
@@ -1693,10 +2218,18 @@ function drawA4HeaderFooter(ctx, W, H, dpi, title, subNote, footerText, showHead
     ctx.font = `700 ${Math.round(dpi * 0.145)}px "Noto Sans Bengali", system-ui, sans-serif`;
     ctx.textBaseline = "top";
     ctx.fillText(title || "রবীন্দ্রসঙ্গীত স্বরলিপি", mX, topY);
-    if(subNote){
+    let extraSub = subNote || "";
+    if($("a4IncludeChords")?.checked && a4ActiveSong){
+      const gd = getSongGuitarData(a4ActiveSong);
+      if(gd && gd.chords){
+        const flat = transposeChordText(gd.chords, -gd.capo).replace(/\n+/g, "  •  ");
+        extraSub = extraSub ? (extraSub + "  |  " + flat) : flat;
+      }
+    }
+    if(extraSub){
       ctx.fillStyle = "#4b554f";
-      ctx.font = `500 ${Math.round(dpi * 0.092)}px "Noto Sans Bengali", system-ui, sans-serif`;
-      ctx.fillText(subNote, mX, topY + Math.round(dpi * 0.185));
+      ctx.font = `500 ${Math.round(dpi * 0.082)}px "Noto Sans Bengali", system-ui, sans-serif`;
+      ctx.fillText(extraSub.slice(0, 145), mX, topY + Math.round(dpi * 0.19));
     }
     ctx.strokeStyle = "#b88635";
     ctx.lineWidth = Math.max(2, Math.round(dpi * 0.01));
@@ -1988,7 +2521,10 @@ async function openInA4Studio(song){
   a4ActiveSong = song;
   a4SourceMode = song.type || "pdf";
   $("a4TitleInput").value = song.title || "";
-  $("a4SubNote").value = songNotes[song.id] || song.metaNote || (song.vbVol ? `মূল স্বরবিতান খণ্ড ${EN2BN(song.vbVol)}` : "");
+  const gd = getSongGuitarData(song);
+  const gNote = gd ? `স্কেল ${gd.key}${gd.capo>0?" · ক্যাপো "+EN2BN(gd.capo)+" ("+transposeNote(gd.key,-gd.capo)+" শেপ)":""}${gd.strum?" · "+gd.strum:""}` : "";
+  const baseN = songNotes[song.id] || song.metaNote || (song.vbVol ? `মূল স্বরবিতান খণ্ড ${EN2BN(song.vbVol)}` : "");
+  $("a4SubNote").value = [baseN, gNote].filter(Boolean).join(" | ");
   $("a4PdfRangeBox").hidden = (a4SourceMode !== "pdf");
   if(a4SourceMode === "pdf"){
     $("a4BookSelect").value = song.book;
@@ -2212,6 +2748,8 @@ function validateBulkImport(){
     if(row.pdfStart < 1 || row.pdfStart > maxP) row.errors.push(`শুরু পৃ. (${EN2BN(row.pdfStart)}) সীমার বাইরে (১–${EN2BN(maxP)})`);
     if(row.pdfEnd < row.pdfStart) row.errors.push(`শেষ পৃ. (${EN2BN(row.pdfEnd)}) শুরু পৃ.-এর কম`);
     if(row.pdfEnd > maxP) row.errors.push(`শেষ পৃ. (${EN2BN(row.pdfEnd)}) মোট পৃষ্ঠার (${EN2BN(maxP)}) বেশি`);
+    if(i > 0 && row.pdfStart === parsed[i-1].pdfStart) row.errors.push(`একই শুরু PDF পৃষ্ঠা (${EN2BN(row.pdfStart)})`);
+    if(!isLast && row.pdfEnd >= parsed[i+1].pdfStart) row.errors.push(`শেষ পৃ. (${EN2BN(row.pdfEnd)}) পরের গানের সাথে মিলে গেছে`);
 
     const nk = normBn(row.title);
     row.isDup = existingNorm.has(nk) || batchSeen.has(nk);
@@ -2504,7 +3042,7 @@ $("goPage").onclick = () => { currentSong = null; currentPage = Math.max(1, Math
 $("pageInput").onkeydown = e => { if(e.key === "Enter") $("goPage").click(); };
 function stepPage(delta){
   if(currentSong && currentSong.type !== "pdf") return;
-  const step = (spreadMode && $("canvasWrap").clientWidth > 860) ? delta * 2 : delta;
+  const step = (readerViewMode === "spread" && $("canvasWrap").clientWidth > 860) ? delta * 2 : delta;
   currentPage = Math.max(1, Math.min(BOOKS[activeBook].pages || 1, currentPage + step));
   renderReader();
 }
@@ -2523,8 +3061,13 @@ function stepSong(dir){
 $("zoomIn").onclick = () => { zoomScale = zoomScale===-1 ? 1.3 : Math.min(3, zoomScale+.2); renderReader(); };
 $("zoomOut").onclick = () => { zoomScale = zoomScale===-1 ? .9 : Math.max(.55, zoomScale-.2); renderReader(); };
 $("fitBtn").onclick = () => { zoomScale = -1; renderReader(); };
-$("spreadBtn").onclick = () => { spreadMode = !spreadMode; $("spreadBtn").classList.toggle("gold-btn", spreadMode); renderReader(); };
-$("fsBtn").onclick = () => { const el = $("readerShell"); if(!document.fullscreenElement) el.requestFullscreen?.(); else document.exitFullscreen?.(); };
+$("readerViewMode").onchange = () => { readerViewMode = $("readerViewMode").value; renderReader(); };
+$("toggleCropBtn").onclick = () => {
+  readerAutoCrop = !readerAutoCrop;
+  $("toggleCropBtn").textContent = readerAutoCrop ? "✂ অটো-ক্রপ: চালু" : "✂ অটো-ক্রপ: বন্ধ";
+  $("toggleCropBtn").classList.toggle("ok-btn", readerAutoCrop);
+  renderReader();
+};
 $("themeSelect").onchange = () => { const w = $("canvasWrap"); w.classList.remove("theme-sepia","theme-dark","theme-crisp"); if($("themeSelect").value!=="normal") w.classList.add("theme-"+$("themeSelect").value); };
 $("bookmarkPage").onclick = () => {
   const idx = marks.findIndex(m => m.book === activeBook && m.pdf === currentPage);
@@ -2702,7 +3245,7 @@ window.addEventListener("keydown", e => {
   else if(e.key === "ArrowRight") stepPage(1);
   else if(e.key === "+" || e.key === "=") $("zoomIn").click();
   else if(e.key === "-") $("zoomOut").click();
-  else if(e.key.toLowerCase() === "f") $("fsBtn").click();
+  else if(e.key.toLowerCase() === "f") $("openStageBtn").click();
 });
 let touchX = null;
 $("canvasWrap").addEventListener("touchstart", e => { if(e.touches.length===1) touchX = e.touches[0].clientX; }, { passive:true });
@@ -2723,7 +3266,7 @@ $("exportBackup").onclick = async () => {
       if(imgs) imgDump[s.id] = imgs;
     }
   }
-  const blob = new Blob([JSON.stringify({ favs, marks, notes: songNotes, overrides: songOverrides, custom: customSongs, images: imgDump }, null, 2)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ favs, marks, notes: songNotes, overrides: songOverrides, chords: songChords, speeds: scrollSpeeds, setlist, custom: customSongs, images: imgDump }, null, 2)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "rabindra_swarabitan_v5_backup.json"; a.click();
 };
 $("importBackupBtn").onclick = () => $("importBackupFile").click();
@@ -2737,6 +3280,9 @@ $("importBackupFile").onchange = e => {
       if(Array.isArray(data.marks)) marks = data.marks;
       if(data.notes) songNotes = { ...songNotes, ...data.notes };
       if(data.overrides) songOverrides = { ...songOverrides, ...data.overrides };
+      if(data.chords) songChords = { ...songChords, ...data.chords };
+      if(data.speeds) scrollSpeeds = { ...scrollSpeeds, ...data.speeds };
+      if(Array.isArray(data.setlist)) setlist = [...new Set([...setlist, ...data.setlist])];
       if(Array.isArray(data.custom)){
         const map = new Map(customSongs.map(x => [x.id, x]));
         data.custom.forEach(x => map.set(x.id, x));
@@ -2779,8 +3325,809 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
 
 if(location.hash){
   const h = location.hash.replace("#", "");
-  if(["library","reader","a4studio","volumes","favs","marks","recent"].includes(h)) switchTab(h);
+  if(["library","reader","a4studio","volumes","setlist","favs","marks","recent"].includes(h)) switchTab(h);
 }
+
+
+/* =====================================================================
+   10. GUITAR CHORD ENGINE (TRANSPOSER + SMART CAPO + SVG FRETBOARD + STRUM)
+   ===================================================================== */
+const CHROMATIC = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const FLAT_TO_SHARP = { "Db":"C#", "Eb":"D#", "Gb":"F#", "Ab":"G#", "Bb":"A#" };
+const SHARP_TO_DISP = { "C#":"C#", "D#":"Eb", "F#":"F#", "G#":"Ab", "A#":"Bb" };
+
+function noteToIdx(n){
+  if(!n) return 0;
+  const clean = n.replace(/♭/g,"b").replace(/♯/g,"#").trim();
+  const norm = FLAT_TO_SHARP[clean] || clean;
+  const i = CHROMATIC.indexOf(norm);
+  return i >= 0 ? i : 0;
+}
+function transposeNote(note, semis){
+  const i = noteToIdx(note);
+  const ni = (i + semis + 120) % 12;
+  const sh = CHROMATIC[ni];
+  return SHARP_TO_DISP[sh] || sh;
+}
+function transposeChord(chord, semis){
+  if(!semis) return chord;
+  return chord.replace(/^([A-G][#b♭♯]?)([^/\s]*)(?:\/([A-G][#b♭♯]?))?$/, (_, root, qual, bass) => {
+    const nr = transposeNote(root, semis);
+    const nb = bass ? "/" + transposeNote(bass, semis) : "";
+    return nr + (qual || "") + nb;
+  });
+}
+function transposeChordText(text, semis){
+  if(!text) return "";
+  return text.replace(/\b([A-G][#b♭♯]?(?:m|maj|min|dim|aug|sus|add)?[0-9]?(?:\/[A-G][#b♭♯]?)?)\b/g, m => transposeChord(m, semis));
+}
+
+// Common acoustic guitar chord shapes: [E, A, D, G, B, e] (-1 = mute, 0 = open, >0 = fret)
+const CHORD_SHAPES = {
+  "C":[-1,3,2,0,1,0],"Cm":[-1,3,5,5,4,3],"C7":[-1,3,2,3,1,0],"Cmaj7":[-1,3,2,0,0,0],
+  "C#":[-1,4,6,6,6,4],"C#m":[-1,4,6,6,5,4],"Db":[-1,4,6,6,6,4],
+  "D":[-1,-1,0,2,3,2],"Dm":[-1,-1,0,2,3,1],"D7":[-1,-1,0,2,1,2],"Dmaj7":[-1,-1,0,2,2,2],"Dsus4":[-1,-1,0,2,3,3],
+  "Eb":[-1,6,8,8,8,6],"D#":[-1,6,8,8,8,6],"Ebm":[-1,6,8,8,7,6],
+  "E":[0,2,2,1,0,0],"Em":[0,2,2,0,0,0],"E7":[0,2,0,1,0,0],"Em7":[0,2,2,0,3,0],
+  "F":[1,3,3,2,1,1],"Fm":[1,3,3,1,1,1],"Fmaj7":[-1,-1,3,2,1,0],"F7":[1,3,1,2,1,1],
+  "F#":[2,4,4,3,2,2],"F#m":[2,4,4,2,2,2],"F#7":[2,4,2,3,2,2],
+  "G":[3,2,0,0,0,3],"Gm":[3,5,5,3,3,3],"G7":[3,2,0,0,0,1],"Gmaj7":[3,2,0,0,0,2],
+  "Ab":[4,6,6,5,4,4],"G#":[4,6,6,5,4,4],"G#m":[4,6,6,4,4,4],"Abm":[4,6,6,4,4,4],
+  "A":[-1,0,2,2,2,0],"Am":[-1,0,2,2,1,0],"A7":[-1,0,2,0,2,0],"Am7":[-1,0,2,0,1,0],"Asus4":[-1,0,2,2,3,0],
+  "Bb":[-1,1,3,3,3,1],"A#":[-1,1,3,3,3,1],"Bbm":[-1,1,3,3,2,1],
+  "B":[-1,2,4,4,4,2],"Bm":[-1,2,4,4,3,2],"B7":[-1,2,1,2,0,2]
+};
+
+function getChordShape(chordName){
+  const clean = chordName.split("/")[0].replace(/♭/g,"b").replace(/♯/g,"#").trim();
+  if(CHORD_SHAPES[clean]) return CHORD_SHAPES[clean];
+  // Fallback: strip extension (e.g. Gsus2 -> G, Am9 -> Am)
+  const m = clean.match(/^([A-G][#b]?)(m?)/);
+  if(m){
+    const base = m[1] + m[2];
+    if(CHORD_SHAPES[base]) return CHORD_SHAPES[base];
+  }
+  return CHORD_SHAPES["G"];
+}
+
+function renderFretboardSvg(chordName){
+  const frets = getChordShape(chordName);
+  const played = frets.filter(f => f > 0);
+  const minFret = played.length ? Math.min(...played) : 1;
+  const maxFret = played.length ? Math.max(...played) : 4;
+  const baseFret = maxFret <= 4 ? 1 : minFret;
+  const W = 190, H = 200, padL = 30, padT = 34, sGap = 26, fGap = 32;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="190" height="200" xmlns="http://www.w3.org/2000/svg">`;
+  // Nut or fret indicator
+  if(baseFret === 1){
+    svg += `<rect x="${padL}" y="${padT-4}" width="${sGap*5}" height="5" fill="#14332a"/>`;
+  } else {
+    svg += `<text x="6" y="${padT+20}" font-size="13" font-weight="800" fill="#b88635">${baseFret}fr</text>`;
+  }
+  // Frets
+  for(let f = 0; f <= 4; f++){
+    const y = padT + f * fGap;
+    svg += `<line x1="${padL}" y1="${y}" x2="${padL+sGap*5}" y2="${y}" stroke="#7f8b84" stroke-width="1.5"/>`;
+  }
+  // Strings + markers
+  const strNames = ["E","A","D","G","B","e"];
+  for(let s = 0; s < 6; s++){
+    const x = padL + s * sGap;
+    svg += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT+fGap*4}" stroke="#32413a" stroke-width="${2.2 - s*0.22}"/>`;
+    svg += `<text x="${x}" y="${padT+fGap*4+18}" text-anchor="middle" font-size="11" fill="#606d65">${strNames[s]}</text>`;
+    const fr = frets[s];
+    if(fr === -1){
+      svg += `<text x="${x}" y="${padT-12}" text-anchor="middle" font-size="13" font-weight="800" fill="#a8332c">×</text>`;
+    } else if(fr === 0){
+      svg += `<circle cx="${x}" cy="${padT-16}" r="5" fill="none" stroke="#1b6e42" stroke-width="2"/>`;
+    } else {
+      const rel = fr - baseFret + 1;
+      if(rel >= 1 && rel <= 4){
+        const cy = padT + (rel - 0.5) * fGap;
+        svg += `<circle cx="${x}" cy="${cy}" r="9" fill="#14332a"/>`;
+        svg += `<text x="${x}" y="${cy+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#ffe7b8">${fr}</text>`;
+      }
+    }
+  }
+  svg += `</svg>`;
+  return svg;
+}
+
+// Shared Web Audio Context (initialized on user gesture)
+let audioCtx = null;
+function getAudioCtx(){
+  if(!audioCtx){
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new Ctx();
+  }
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+// Realistic acoustic guitar chord strum preview (Web Audio)
+function strumGuitarChord(chordName){
+  try{
+    const ctx = getAudioCtx();
+    const frets = getChordShape(chordName);
+    const openMidi = [40, 45, 50, 55, 59, 64]; // E2 A2 D3 G3 B3 E4
+    const now = ctx.currentTime;
+    let delay = 0;
+    frets.forEach((fr, idx) => {
+      if(fr < 0) return;
+      const midi = openMidi[idx] + fr;
+      const freq = 440 * Math.pow(2, (midi - 69) / 12);
+      const t = now + delay;
+      delay += 0.032;
+
+      const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+      osc1.type = "triangle"; osc1.frequency.setValueAtTime(freq, t);
+      osc2.type = "sawtooth"; osc2.frequency.setValueAtTime(freq * 2, t);
+      const g2 = ctx.createGain(); g2.gain.setValueAtTime(0.18, t);
+
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(Math.min(3600, freq * 6), t);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(450, freq * 1.6), t + 1.4);
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.16, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + 2.0);
+
+      osc1.connect(filter); osc2.connect(g2); g2.connect(filter);
+      filter.connect(gain); gain.connect(ctx.destination);
+      osc1.start(t); osc2.start(t);
+      osc1.stop(t + 2.05); osc2.stop(t + 2.05);
+    });
+  }catch(e){}
+}
+
+let activeFbChord = "G";
+function openFretboardPopup(chordName){
+  activeFbChord = chordName;
+  $("fbChordTitle").textContent = `🎸 ${chordName}`;
+  $("fbSvgHost").innerHTML = renderFretboardSvg(chordName);
+  const fr = getChordShape(chordName);
+  $("fbChordNotes").textContent = "ফ্রেট (E A D G B e): " + fr.map(x => x < 0 ? "×" : x).join(" · ");
+  $("fretboardModal").classList.add("open");
+  strumGuitarChord(chordName);
+}
+$("fbStrumBtn").onclick = () => strumGuitarChord(activeFbChord);
+$("closeFbX").onclick = () => $("fretboardModal").classList.remove("open");
+
+function getSongGuitarData(song){
+  if(!song) return null;
+  if(songChords[song.id]) return songChords[song.id];
+  const nt = normBn(song.title);
+  for(const [k, v] of Object.entries(GUITAR_PRESETS)){
+    if(nt.includes(normBn(k))) return { ...v, isPreset: true };
+  }
+  return null;
+}
+
+function buildInteractiveChordHtml(chordText, capoShift){
+  if(!chordText || !chordText.trim()){
+    return `<div style="font-size:12px;opacity:.85">এই গানের কর্ড এখনো যোগ করা হয়নি — <b>"✎ কর্ড লিখুন"</b> বোতামে ক্লিক করে স্কেল ও গিটার কর্ড সেভ করুন।</div>`;
+  }
+  const transposed = transposeChordText(chordText, capoShift);
+  return transposed.split(/\r?\n/).filter(l => l.trim()).map(line => {
+    const parts = line.split(":");
+    const hasLabel = parts.length > 1;
+    const lbl = hasLabel ? `<span class="chord-sec-lbl">${esc(parts[0].trim())}:</span>` : "";
+    const body = hasLabel ? parts.slice(1).join(":") : line;
+    const tokens = body.trim().split(/\s+/).map(tok => {
+      if(tok === "|") return `<span class="chord-sep">|</span>`;
+      if(/^[A-G][#b♭♯]?(?:m|maj|min|dim|aug|sus|add)?[0-9]?(?:\/[A-G][#b♭♯]?)?$/.test(tok)){
+        return `<button type="button" class="chord-chip" data-chord="${esc(tok)}">${esc(tok)}</button>`;
+      }
+      return `<span>${esc(tok)}</span>`;
+    }).join("");
+    return `<div class="chord-sec-row">${lbl}${tokens}</div>`;
+  }).join("");
+}
+
+function wireChordChips(container){
+  container.querySelectorAll("[data-chord]").forEach(btn => {
+    btn.onclick = e => { e.stopPropagation(); openFretboardPopup(btn.dataset.chord); };
+  });
+}
+
+function updateReaderGuitarBar(){
+  if(!currentSong){ $("readerGuitarBar").hidden = true; return; }
+  const gd = getSongGuitarData(currentSong) || { key: "G", capo: 0, taal: "dadra", bpm: 92, strum: "D - DU - D", chords: "" };
+  const baseKeyClean = gd.key.replace(/m$/,"");
+  const isMin = gd.key.endsWith("m");
+  if([...$("gKeySelect").options].some(o => o.value === baseKeyClean)) $("gKeySelect").value = baseKeyClean;
+  $("gCapoSelect").value = String(gd.capo || 0);
+
+  const vocalKey = $("gKeySelect").value + (isMin ? "m" : "");
+  const capo = Number($("gCapoSelect").value) || 0;
+  // Transpose from stored song key to user's selected vocalKey, then minus capo for playable guitar shapes!
+  const keyShift = noteToIdx(vocalKey.replace(/m$/,"")) - noteToIdx(baseKeyClean);
+  const totalShift = keyShift - capo;
+  const playShape = transposeNote(vocalKey.replace(/m$/,""), -capo) + (isMin ? "m" : "");
+
+  $("gPlayShapePill").textContent = capo > 0 ? `গাইবেন ${vocalKey} · ক্যাপো ${EN2BN(capo)} → ${playShape} শেপ` : `স্কেল: ${vocalKey} (খোলা)`;
+  $("gStrumPill").textContent = gd.strum || "স্ট্রামিং সেট করুন";
+  $("readerChordLines").innerHTML = buildInteractiveChordHtml(gd.chords, totalShift);
+  wireChordChips($("readerChordLines"));
+
+  // Keep stage strip synced too
+  $("stKeyCapoPill").textContent = $("gPlayShapePill").textContent;
+  $("stStrumPill").textContent = $("gStrumPill").textContent;
+  $("stageChordLines").innerHTML = buildInteractiveChordHtml(gd.chords, totalShift);
+  wireChordChips($("stageChordLines"));
+}
+
+function saveQuickKeyCapo(){
+  if(!currentSong) return;
+  const existing = getSongGuitarData(currentSong) || { key: "G", capo: 0, taal: "dadra", bpm: 92, strum: "D - DU - D (দাদরা)", chords: "" };
+  const isMin = (existing.key || "").endsWith("m");
+  const newKey = $("gKeySelect").value + (isMin ? "m" : "");
+  const newCapo = Number($("gCapoSelect").value) || 0;
+  // Keep chord text stored in vocalKey if user changes vocalKey so editing stays intuitive
+  const keyDelta = noteToIdx($("gKeySelect").value) - noteToIdx((existing.key||"G").replace(/m$/,""));
+  const updatedChords = keyDelta ? transposeChordText(existing.chords || "", keyDelta) : (existing.chords || "");
+  songChords[currentSong.id] = {
+    key: newKey, capo: newCapo, taal: existing.taal || "dadra", bpm: existing.bpm || 92,
+    strum: existing.strum || "", chords: updatedChords
+  };
+  saveState();
+  updateReaderGuitarBar();
+  syncAudioDefaultsToSong(currentSong);
+}
+
+$("toggleGuitarBarBtn").onclick = () => {
+  $("readerGuitarBar").hidden = !$("readerGuitarBar").hidden;
+  $("toggleGuitarBarBtn").classList.toggle("gold-btn", !$("readerGuitarBar").hidden);
+  updateReaderGuitarBar();
+};
+$("gKeySelect").onchange = saveQuickKeyCapo;
+$("gCapoSelect").onchange = saveQuickKeyCapo;
+
+function openChordEditor(){
+  if(!currentSong){ alert("প্রথমে একটি গান খুলুন।"); return; }
+  const gd = getSongGuitarData(currentSong) || { key: "G", capo: 0, taal: "dadra", bpm: 92, strum: "D - DU - D (দাদরা ৬ মাত্রা)", chords: "স্থায়ী: | G | Em | C | D | G |\nঅন্তরা: | C | G | Am | D | G |" };
+  $("chordEdSongName").textContent = currentSong.title;
+  $("ceKey").value = (gd.key || "G").replace(/m$/,"");
+  $("ceCapo").value = String(gd.capo || 0);
+  $("ceTaal").value = gd.taal || "dadra";
+  $("ceBpm").value = gd.bpm || 92;
+  $("ceStrum").value = gd.strum || "";
+  $("ceChords").value = gd.chords || "";
+  $("chordEditorModal").classList.add("open");
+}
+$("openChordEditorBtn").onclick = $("stEditChordsBtn").onclick = openChordEditor;
+$("closeChordEd").onclick = $("closeChordEdX").onclick = () => $("chordEditorModal").classList.remove("open");
+$("saveChordEd").onclick = () => {
+  if(!currentSong) return;
+  songChords[currentSong.id] = {
+    key: $("ceKey").value,
+    capo: Number($("ceCapo").value) || 0,
+    taal: $("ceTaal").value,
+    bpm: Math.max(40, Math.min(200, Number($("ceBpm").value) || 92)),
+    strum: $("ceStrum").value.trim(),
+    chords: $("ceChords").value.trim()
+  };
+  saveState();
+  $("chordEditorModal").classList.remove("open");
+  $("readerGuitarBar").hidden = false;
+  updateReaderGuitarBar();
+  syncAudioDefaultsToSong(currentSong);
+};
+$("ceClearBtn").onclick = () => {
+  if(!currentSong) return;
+  delete songChords[currentSong.id];
+  saveState();
+  $("chordEditorModal").classList.remove("open");
+  updateReaderGuitarBar();
+};
+
+/* =====================================================================
+   11. FULLSCREEN STAGE MODE + SMOOTH SUB-PIXEL AUTO-SCROLL + WAKE LOCK
+   ===================================================================== */
+let stageActive = false;
+let stageZoom = 1.0;
+let autoScrollRunning = false;
+let autoScrollRaf = null;
+let autoScrollLastTs = 0;
+let autoScrollSubPx = 0;
+let wakeLockSentinel = null;
+let countdownTimer = null;
+let stageSongQueue = [];
+
+async function acquireWakeLock(){
+  try{
+    if("wakeLock" in navigator){
+      wakeLockSentinel = await navigator.wakeLock.request("screen");
+    }
+  }catch(e){}
+}
+async function releaseWakeLock(){
+  try{ if(wakeLockSentinel){ await wakeLockSentinel.release(); wakeLockSentinel = null; } }catch(e){}
+}
+
+function stopAutoScroll(){
+  autoScrollRunning = false;
+  if(autoScrollRaf){ cancelAnimationFrame(autoScrollRaf); autoScrollRaf = null; }
+  $("stagePlayBtn").textContent = "▶ অটো-স্ক্রল";
+  $("stagePlayBtn").className = "ok-btn";
+  $("stageFabPlay").textContent = "▶ শুরু";
+}
+
+function runAutoScrollLoop(ts){
+  if(!autoScrollRunning) return;
+  if(!autoScrollLastTs) autoScrollLastTs = ts;
+  const dt = Math.min(0.1, (ts - autoScrollLastTs) / 1000);
+  autoScrollLastTs = ts;
+
+  const vp = $("stageViewport");
+  const pxPerSec = Number($("stageSpeedRange").value) || 32;
+  autoScrollSubPx += pxPerSec * dt;
+  const step = Math.floor(autoScrollSubPx);
+  if(step >= 1){
+    vp.scrollTop += step;
+    autoScrollSubPx -= step;
+  }
+  updateStageProgress();
+
+  // Auto-stop smoothly at the bottom
+  if(vp.scrollTop + vp.clientHeight >= vp.scrollHeight - 2){
+    stopAutoScroll();
+    return;
+  }
+  autoScrollRaf = requestAnimationFrame(runAutoScrollLoop);
+}
+
+function beginAutoScrollNow(){
+  autoScrollRunning = true;
+  autoScrollLastTs = 0;
+  autoScrollSubPx = 0;
+  $("stagePlayBtn").textContent = "⏸ বিরতি";
+  $("stagePlayBtn").className = "danger-btn";
+  $("stageFabPlay").textContent = "⏸ বিরতি";
+  autoScrollRaf = requestAnimationFrame(runAutoScrollLoop);
+}
+
+function toggleStageAutoScroll(){
+  if(autoScrollRunning){ stopAutoScroll(); return; }
+  if($("stageCountdownChk").checked){
+    let n = 3;
+    $("countdownNum").textContent = EN2BN(n);
+    $("countdownOverlay").hidden = false;
+    clearInterval(countdownTimer);
+    countdownTimer = setInterval(() => {
+      n--;
+      if(n <= 0){
+        clearInterval(countdownTimer);
+        $("countdownOverlay").hidden = true;
+        beginAutoScrollNow();
+      } else {
+        $("countdownNum").textContent = EN2BN(n);
+      }
+    }, 850);
+  } else {
+    beginAutoScrollNow();
+  }
+}
+
+function updateStageProgress(){
+  const vp = $("stageViewport");
+  const maxS = Math.max(1, vp.scrollHeight - vp.clientHeight);
+  const pct = Math.min(100, Math.round((vp.scrollTop / maxS) * 100));
+  $("stageProgFill").style.width = pct + "%";
+}
+
+async function openStageMode(song, queue = null){
+  if(!song){ alert("প্রথমে একটি গান বেছে নিন।"); return; }
+  if(song.type === "pdf" && !pdfDocs[song.book]){
+    alert(`${BOOKS[song.book].name} এখনো লোড হয়নি। অনুগ্রহ করে উপরের বোতাম থেকে PDF যুক্ত করুন।`);
+    return;
+  }
+  currentSong = song;
+  if(song.type === "pdf"){ activeBook = song.book; currentPage = song.pdf; }
+  if(queue) stageSongQueue = queue;
+  else if(setlist.includes(song.id)) stageSongQueue = setlist.map(id => ALL_SONGS.find(x => x.id === id)).filter(Boolean);
+  else stageSongQueue = ALL_SONGS.filter(x => x.book === song.book).sort((a,b) => (a.pdf||0) - (b.pdf||0));
+
+  stopAutoScroll();
+  stageActive = true;
+  stageZoom = 1.0;
+
+  const overlay = $("stageOverlay");
+  overlay.hidden = false;
+  overlay.classList.remove("hud-hidden");
+  document.body.style.overflow = "hidden";
+
+  // Request native fullscreen + screen wake lock
+  try{ if(!document.fullscreenElement) overlay.requestFullscreen?.().catch(()=>{}); }catch(e){}
+  acquireWakeLock();
+
+  // Restore saved scroll speed for this song
+  const savedSpd = scrollSpeeds[song.id] || 32;
+  $("stageSpeedRange").value = savedSpd;
+  $("stageSpeedVal").textContent = "গতি " + EN2BN(savedSpd);
+
+  // Update header & guitar strip
+  const gd = getSongGuitarData(song);
+  $("stageTitle").textContent = song.title;
+  const span = song.type === "pdf" ? Math.max(1, (song.endPdf || song.pdf) - song.pdf + 1) : (song.imageCount || 1);
+  $("stageMeta").textContent = `${song.part || song.parjay || ""} · ${EN2BN(span)} পাতা${gd ? " · স্কেল " + gd.key + (gd.capo ? " (ক্যাপো " + EN2BN(gd.capo) + ")" : "") : ""}`;
+  $("stageChordStrip").hidden = !gd;
+  updateReaderGuitarBar();
+  syncAudioDefaultsToSong(song);
+
+  // Render full song seamlessly into stageViewport
+  const vp = $("stageViewport");
+  vp.scrollTop = 0;
+  await renderContinuousSongInto(vp, song, vp.clientWidth - 12, true, stageZoom);
+  updateStageProgress();
+}
+
+function exitStageMode(){
+  stopAutoScroll();
+  clearInterval(countdownTimer);
+  $("countdownOverlay").hidden = true;
+  stageActive = false;
+  $("stageOverlay").hidden = true;
+  document.body.style.overflow = "";
+  releaseWakeLock();
+  try{ if(document.fullscreenElement) document.exitFullscreen?.().catch(()=>{}); }catch(e){}
+}
+
+$("openStageBtn").onclick = () => {
+  if(currentSong) openStageMode(currentSong);
+  else openStageMode({ id:"page_"+currentPage, type:"pdf", book:activeBook, title:$("readerSongTitle").textContent, pdf:currentPage, endPdf:Math.min(BOOKS[activeBook].pages||currentPage, currentPage+2) });
+};
+$("stageExitBtn").onclick = exitStageMode;
+$("stagePlayBtn").onclick = $("stageFabPlay").onclick = toggleStageAutoScroll;
+$("cancelCountdownBtn").onclick = () => { clearInterval(countdownTimer); $("countdownOverlay").hidden = true; };
+$("stageTopBtn").onclick = () => { $("stageViewport").scrollTop = 0; updateStageProgress(); };
+$("stageViewport").addEventListener("scroll", updateStageProgress, { passive: true });
+$("stageViewport").onclick = () => { $("stageOverlay").classList.toggle("hud-hidden"); };
+$("stageHideHudBtn").onclick = () => $("stageOverlay").classList.add("hud-hidden");
+$("stageFabShow").onclick = () => $("stageOverlay").classList.remove("hud-hidden");
+$("stageToggleChordsBtn").onclick = () => { $("stageChordStrip").hidden = !$("stageChordStrip").hidden; updateReaderGuitarBar(); };
+$("stageOpenAudioBtn").onclick = () => { $("studioDrawer").hidden = !$("studioDrawer").hidden; };
+
+$("stageSpeedRange").oninput = () => {
+  const v = Number($("stageSpeedRange").value);
+  $("stageSpeedVal").textContent = "গতি " + EN2BN(v);
+  if(currentSong){ scrollSpeeds[currentSong.id] = v; saveState(); }
+};
+$("stageSlowBtn").onclick = () => { $("stageSpeedRange").value = Math.max(8, Number($("stageSpeedRange").value) - 5); $("stageSpeedRange").oninput(); };
+$("stageFastBtn").onclick = () => { $("stageSpeedRange").value = Math.min(150, Number($("stageSpeedRange").value) + 5); $("stageSpeedRange").oninput(); };
+$("stageThemeSelect").onchange = () => {
+  const vp = $("stageViewport");
+  vp.classList.remove("theme-crisp","theme-sepia","theme-dark");
+  vp.classList.add("theme-" + $("stageThemeSelect").value);
+};
+$("stageZoomIn").onclick = async () => {
+  stageZoom = Math.min(2.0, +(stageZoom + 0.15).toFixed(2));
+  if(currentSong) await renderContinuousSongInto($("stageViewport"), currentSong, $("stageViewport").clientWidth - 12, true, stageZoom);
+};
+$("stageZoomOut").onclick = async () => {
+  stageZoom = Math.max(0.75, +(stageZoom - 0.15).toFixed(2));
+  if(currentSong) await renderContinuousSongInto($("stageViewport"), currentSong, $("stageViewport").clientWidth - 12, true, stageZoom);
+};
+$("stCapoMinus").onclick = () => {
+  const c = Math.max(0, Number($("gCapoSelect").value) - 1);
+  $("gCapoSelect").value = String(c); saveQuickKeyCapo();
+};
+$("stCapoPlus").onclick = () => {
+  const c = Math.min(9, Number($("gCapoSelect").value) + 1);
+  $("gCapoSelect").value = String(c); saveQuickKeyCapo();
+};
+function stageStepSong(dir){
+  if(!stageSongQueue.length || !currentSong) return;
+  const idx = stageSongQueue.findIndex(x => x.id === currentSong.id);
+  const nxt = stageSongQueue[Math.max(0, Math.min(stageSongQueue.length - 1, (idx < 0 ? 0 : idx) + dir))];
+  if(nxt && nxt.id !== currentSong.id) openStageMode(nxt, stageSongQueue);
+}
+$("stagePrevSongBtn").onclick = () => stageStepSong(-1);
+$("stageNextSongBtn").onclick = () => stageStepSong(1);
+
+// Stage keyboard shortcuts (Space = Play/Pause scroll, Up/Down = Speed, Esc = Exit)
+window.addEventListener("keydown", e => {
+  if(!stageActive) return;
+  if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if(e.code === "Space"){ e.preventDefault(); toggleStageAutoScroll(); }
+  else if(e.key === "ArrowUp"){ e.preventDefault(); $("stageFastBtn").click(); }
+  else if(e.key === "ArrowDown"){ e.preventDefault(); $("stageSlowBtn").click(); }
+  else if(e.key === "Escape"){ exitStageMode(); }
+});
+
+/* =====================================================================
+   12. PRO AUDIO STUDIO: 4-STRING TANPURA + TAAL METRONOME + VOCAL RECORDER
+   ===================================================================== */
+$("pillStudioAudio").onclick = $("openStudioFromReaderBtn").onclick = () => {
+  $("studioDrawer").hidden = !$("studioDrawer").hidden;
+  renderMetroBeatStrip();
+};
+$("closeStudioDrawer").onclick = () => $("studioDrawer").hidden = true;
+
+function syncAudioDefaultsToSong(song){
+  const gd = getSongGuitarData(song);
+  if(!gd) return;
+  const k = (gd.key || "G").replace(/m$/,"");
+  if(!tanpuraRunning && [...$("tanpuraKey").options].some(o => o.value === k)) $("tanpuraKey").value = k;
+  if(!metroRunning){
+    if(gd.taal && TAALS[gd.taal]) $("metroTaal").value = gd.taal;
+    if(gd.bpm){ $("metroBpm").value = gd.bpm; $("metroBpmVal").textContent = EN2BN(gd.bpm); }
+    renderMetroBeatStrip();
+  }
+}
+
+// --- A. 4-STRING CLASSICAL TANPURA DRONE ---
+let tanpuraRunning = false;
+let tanpuraTimer = null;
+let tanpuraMasterGain = null;
+let tanpuraStep = 0;
+
+function getSaFreq(keyName, cents){
+  const idx = noteToIdx(keyName);
+  // Base C3 = 130.81 Hz (comfortable vocal Sa range C3–B3)
+  const midi = 48 + idx;
+  return 440 * Math.pow(2, (midi - 69 + (cents / 100)) / 12);
+}
+
+function pluckTanpuraString(freq, vol){
+  if(!tanpuraRunning || !tanpuraMasterGain) return;
+  const ctx = getAudioCtx();
+  const now = ctx.currentTime;
+  const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), osc3 = ctx.createOscillator();
+  const g1 = ctx.createGain(), g2 = ctx.createGain(), g3 = ctx.createGain();
+  const filt = ctx.createBiquadFilter(), env = ctx.createGain();
+
+  osc1.type = "sawtooth"; osc1.frequency.setValueAtTime(freq, now);
+  osc2.type = "triangle"; osc2.frequency.setValueAtTime(freq * 2, now);
+  osc3.type = "sine";     osc3.frequency.setValueAtTime(freq * 3, now);
+  g1.gain.value = 0.50; g2.gain.value = 0.30; g3.gain.value = 0.14;
+
+  // Gentle resonant lowpass sweep simulates classic tanpura jawari shimmer
+  filt.type = "lowpass";
+  filt.Q.value = 2.6;
+  filt.frequency.setValueAtTime(freq * 2.2, now);
+  filt.frequency.linearRampToValueAtTime(freq * 5.2, now + 0.45);
+  filt.frequency.exponentialRampToValueAtTime(freq * 1.9, now + 3.8);
+
+  env.gain.setValueAtTime(0.0001, now);
+  env.gain.linearRampToValueAtTime(vol * 0.24, now + 0.18);
+  env.gain.exponentialRampToValueAtTime(0.0008, now + 4.2);
+
+  osc1.connect(g1); osc2.connect(g2); osc3.connect(g3);
+  g1.connect(filt); g2.connect(filt); g3.connect(filt);
+  filt.connect(env); env.connect(tanpuraMasterGain);
+
+  osc1.start(now); osc2.start(now); osc3.start(now);
+  osc1.stop(now + 4.3); osc2.stop(now + 4.3); osc3.stop(now + 4.3);
+}
+
+function startTanpura(){
+  const ctx = getAudioCtx();
+  if(!tanpuraMasterGain){
+    tanpuraMasterGain = ctx.createGain();
+    tanpuraMasterGain.connect(ctx.destination);
+  }
+  tanpuraMasterGain.gain.setValueAtTime(Number($("tanpuraVol").value) || 0.45, ctx.currentTime);
+  tanpuraRunning = true;
+  tanpuraStep = 0;
+  $("tanpuraToggleBtn").textContent = "■ বন্ধ করুন";
+  $("tanpuraToggleBtn").className = "danger-btn";
+
+  const tick = () => {
+    if(!tanpuraRunning) return;
+    const sa = getSaFreq($("tanpuraKey").value, Number($("tanpuraCents").value) || 0);
+    const s1Semi = Number($("tanpuraString1").value) || 7; // 7=Pa, 5=Ma, 11=Ni
+    const firstStrFreq = sa * Math.pow(2, (s1Semi - 12) / 12); // lower octave Pa/Ma/Ni
+    const pattern = [firstStrFreq, sa, sa * 1.0012, sa / 2]; // Pa(low) - Sa - Sa(detuned) - Kharaja Sa
+    pluckTanpuraString(pattern[tanpuraStep % 4], 1.0);
+    const gapMs = (tanpuraStep % 4 === 3) ? 1450 : 900;
+    tanpuraStep++;
+    tanpuraTimer = setTimeout(tick, gapMs);
+  };
+  tick();
+}
+
+function stopTanpura(){
+  tanpuraRunning = false;
+  clearTimeout(tanpuraTimer);
+  $("tanpuraToggleBtn").textContent = "▶ চালু করুন";
+  $("tanpuraToggleBtn").className = "ok-btn";
+}
+
+$("tanpuraToggleBtn").onclick = () => tanpuraRunning ? stopTanpura() : startTanpura();
+$("tanpuraVol").oninput = () => {
+  if(tanpuraMasterGain && audioCtx) tanpuraMasterGain.gain.setValueAtTime(Number($("tanpuraVol").value), audioCtx.currentTime);
+};
+$("tanpuraCents").oninput = () => { $("tanpuraCentsVal").textContent = $("tanpuraCents").value + "c"; };
+
+// --- B. RABINDRA SANGEET TAAL METRONOME ---
+const TAALS = {
+  dadra:   { name:"দাদরা",   beats:6,  labels:["+","২","৩","০","৫","৬"], sam:[0], khali:[3] },
+  kaharba: { name:"কাহারবা", beats:8,  labels:["+","২","৩","৪","০","৬","৭","৮"], sam:[0], khali:[4] },
+  jhaptal: { name:"ঝাঁপতাল", beats:10, labels:["+","২","২","৪","৫","০","৭","৩","৯","১০"], sam:[0], khali:[5] },
+  ektal:   { name:"একতাল",   beats:12, labels:["+","২","৩","০","৫","৬","২","৮","৯","৩","১১","১২"], sam:[0], khali:[3] },
+  trital:  { name:"ত্রিতাল",  beats:16, labels:["+","২","৩","৪","২","৬","৭","৮","০","১০","১১","১২","৩","১৪","১৫","১৬"], sam:[0], khali:[8] },
+  teora:   { name:"তেওড়া",   beats:7,  labels:["+","২","৩","২","৫","৩","৭"], sam:[0], khali:[] },
+  rupak:   { name:"রূপকড়া",  beats:8,  labels:["+","২","৩","২","৫","৩","৭","৮"], sam:[0], khali:[] },
+  jhampak: { name:"ঝম্পক",   beats:5,  labels:["+","২","৩","২","৫"], sam:[0], khali:[] }
+};
+
+let metroRunning = false;
+let metroTimer = null;
+let metroBeat = 0;
+let tapTimes = [];
+
+function renderMetroBeatStrip(activeIdx = -1){
+  const t = TAALS[$("metroTaal").value] || TAALS.dadra;
+  $("metroBeatStrip").innerHTML = t.labels.map((lb, i) => {
+    const cls = ["beat-dot", t.sam.includes(i)?"sam":"", t.khali.includes(i)?"khali":"", i===activeIdx?"active":""].filter(Boolean).join(" ");
+    return `<span class="${cls}">${lb}</span>`;
+  }).join("");
+}
+
+function playTaalClick(kind){
+  const ctx = getAudioCtx();
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  if(kind === "sam"){
+    osc.type = "triangle"; osc.frequency.setValueAtTime(920, now); osc.frequency.exponentialRampToValueAtTime(320, now + 0.08);
+    g.gain.setValueAtTime(0.32, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+  } else if(kind === "khali"){
+    osc.type = "sine"; osc.frequency.setValueAtTime(520, now);
+    g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+  } else {
+    osc.type = "triangle"; osc.frequency.setValueAtTime(660, now); osc.frequency.exponentialRampToValueAtTime(240, now + 0.06);
+    g.gain.setValueAtTime(0.20, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+  }
+  osc.connect(g); g.connect(ctx.destination);
+  osc.start(now); osc.stop(now + 0.12);
+}
+
+function startMetronome(){
+  metroRunning = true; metroBeat = 0;
+  $("metroToggleBtn").textContent = "■ থামুন";
+  $("metroToggleBtn").className = "danger-btn";
+  const step = () => {
+    if(!metroRunning) return;
+    const t = TAALS[$("metroTaal").value] || TAALS.dadra;
+    const idx = metroBeat % t.beats;
+    const kind = t.sam.includes(idx) ? "sam" : (t.khali.includes(idx) ? "khali" : "taali");
+    playTaalClick(kind);
+    renderMetroBeatStrip(idx);
+    metroBeat++;
+    const bpm = Math.max(40, Math.min(200, Number($("metroBpm").value) || 92));
+    metroTimer = setTimeout(step, 60000 / bpm);
+  };
+  step();
+}
+function stopMetronome(){
+  metroRunning = false; clearTimeout(metroTimer);
+  $("metroToggleBtn").textContent = "▶ চালু করুন";
+  $("metroToggleBtn").className = "blue-btn";
+  renderMetroBeatStrip(-1);
+}
+$("metroToggleBtn").onclick = () => metroRunning ? stopMetronome() : startMetronome();
+$("metroTaal").onchange = () => { metroBeat = 0; renderMetroBeatStrip(-1); };
+$("metroBpm").oninput = () => { $("metroBpmVal").textContent = EN2BN($("metroBpm").value); };
+$("tapTempoBtn").onclick = () => {
+  const now = performance.now();
+  tapTimes = tapTimes.filter(t => now - t < 2500);
+  tapTimes.push(now);
+  if(tapTimes.length >= 2){
+    const diffs = [];
+    for(let i = 1; i < tapTimes.length; i++) diffs.push(tapTimes[i] - tapTimes[i-1]);
+    const avg = diffs.reduce((a,b)=>a+b,0) / diffs.length;
+    const bpm = Math.max(40, Math.min(200, Math.round(60000 / avg)));
+    $("metroBpm").value = bpm; $("metroBpmVal").textContent = EN2BN(bpm);
+  }
+};
+
+// --- C. REHEARSAL VOCAL / GUITAR RECORDER ---
+let mediaRecorder = null, recChunks = [], recTimerInt = null, recStartTs = 0, recUrl = null;
+$("recToggleBtn").onclick = async () => {
+  if(mediaRecorder && mediaRecorder.state === "recording"){
+    mediaRecorder.stop();
+    return;
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    alert("এই ব্রাউজারে মাইক্রোফোন রেকর্ডিং সমর্থিত নয় (HTTPS প্রয়োজন)।");
+    return;
+  }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if(e.data && e.data.size > 0) recChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      clearInterval(recTimerInt);
+      stream.getTracks().forEach(t => t.stop());
+      $("recToggleBtn").innerHTML = "● রেকর্ড শুরু";
+      const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+      if(recUrl) URL.revokeObjectURL(recUrl);
+      recUrl = URL.createObjectURL(blob);
+      $("recAudioPlayer").src = recUrl;
+      $("recAudioPlayer").hidden = false;
+      $("recDownloadLink").href = recUrl;
+      const safeName = (currentSong ? currentSong.title : "Rabindra_Rehearsal").replace(/[\\/:*?"<>|]/g, "_");
+      $("recDownloadLink").download = `${safeName}_Take.webm`;
+      $("recDownloadLink").hidden = false;
+    };
+    mediaRecorder.start();
+    recStartTs = Date.now();
+    $("recToggleBtn").innerHTML = `<span class="rec-dot"></span> থামুন`;
+    recTimerInt = setInterval(() => {
+      const sec = Math.floor((Date.now() - recStartTs) / 1000);
+      const mm = String(Math.floor(sec/60)).padStart(2,"0"), ss = String(sec%60).padStart(2,"0");
+      $("recTimer").textContent = EN2BN(mm + ":" + ss);
+    }, 500);
+  }catch(err){
+    alert("মাইক্রোফোন অনুমতি পাওয়া যায়নি: " + err.message);
+  }
+};
+
+/* =====================================================================
+   13. LIVE PERFORMANCE SETLIST MANAGER
+   ===================================================================== */
+function toggleSetlist(songId){
+  if(!songId) return;
+  if(setlist.includes(songId)) setlist = setlist.filter(x => x !== songId);
+  else setlist.push(songId);
+  saveState();
+  renderSearch(); renderFavs(); renderSetlist();
+  if(currentSong && currentSong.id === songId){
+    $("readerAddSetlistBtn").textContent = setlist.includes(songId) ? "✓ সেটলিস্টে আছে" : "+ সেটলিস্ট";
+  }
+}
+$("readerAddSetlistBtn").onclick = () => { if(currentSong) toggleSetlist(currentSong.id); };
+
+function renderSetlist(){
+  const box = $("setlistResults");
+  const arr = setlist.map(id => ALL_SONGS.find(s => s.id === id)).filter(Boolean);
+  if(!arr.length){
+    box.innerHTML = `<div class="empty">সেটলিস্ট খালি। যেকোনো গানের কার্ডে <b>"＋ সেট"</b> বোতামে ক্লিক করে আপনার পারফরম্যান্স সেটলিস্ট তৈরি করুন।</div>`;
+    return;
+  }
+  box.innerHTML = arr.map((s, i) => {
+    const gd = getSongGuitarData(s);
+    const meta = [
+      s.part || s.parjay || "",
+      gd ? `স্কেল ${gd.key}${gd.capo ? " · ক্যাপো " + EN2BN(gd.capo) : ""}` : "",
+      gd && gd.taal && TAALS[gd.taal] ? `${TAALS[gd.taal].name} · ${EN2BN(gd.bpm||92)} BPM` : ""
+    ].filter(Boolean).join(" · ");
+    return `<div class="setlist-row">
+      <div>
+        <div style="font-weight:700;font-size:15px">${EN2BN(i+1)}. ${esc(s.title)}</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">${esc(meta)}</div>
+      </div>
+      <div class="reader-group">
+        <button class="gold-btn" data-st-go="${i}" style="padding:6px 10px;font-size:12px">🎤 স্টেজ</button>
+        <button class="secondary" data-st-up="${i}" ${i===0?"disabled":""} style="padding:6px 9px">↑</button>
+        <button class="secondary" data-st-dn="${i}" ${i===arr.length-1?"disabled":""} style="padding:6px 9px">↓</button>
+        <button class="danger-btn" data-st-rm="${i}" style="padding:6px 9px">✕</button>
+      </div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll("[data-st-go]").forEach(b => b.onclick = () => openStageMode(arr[+b.dataset.stGo], arr));
+  box.querySelectorAll("[data-st-up]").forEach(b => b.onclick = () => { const i=+b.dataset.stUp; [setlist[i-1],setlist[i]]=[setlist[i],setlist[i-1]]; saveState(); renderSetlist(); });
+  box.querySelectorAll("[data-st-dn]").forEach(b => b.onclick = () => { const i=+b.dataset.stDn; [setlist[i+1],setlist[i]]=[setlist[i],setlist[i+1]]; saveState(); renderSetlist(); });
+  box.querySelectorAll("[data-st-rm]").forEach(b => b.onclick = () => { setlist.splice(+b.dataset.stRm, 1); saveState(); renderSetlist(); renderSearch(); });
+}
+
+$("startSetlistShowBtn").onclick = () => {
+  const arr = setlist.map(id => ALL_SONGS.find(s => s.id === id)).filter(Boolean);
+  if(!arr.length){ alert("প্রথমে সেটলিস্টে অন্তত ১টি গান যোগ করুন।"); return; }
+  openStageMode(arr[0], arr);
+};
+$("exportSetlistPdfBtn").onclick = () => {
+  const arr = setlist.map(id => ALL_SONGS.find(s => s.id === id)).filter(Boolean);
+  openBookExportModal(arr, `স্টেজ সেটলিস্ট (${EN2BN(arr.length)} গান) A4 PDF বই`, `Rabindra_Setlist_${arr.length}_Songs_A4.pdf`);
+};
+$("clearSetlistBtn").onclick = () => {
+  if(!setlist.length || !confirm("সম্পূর্ণ সেটলিস্ট খালি করবেন?")) return;
+  setlist = []; saveState(); renderSetlist(); renderSearch();
+};
+renderMetroBeatStrip(-1);
 
 // BOOTSTRAP
 initAlphaBar();
