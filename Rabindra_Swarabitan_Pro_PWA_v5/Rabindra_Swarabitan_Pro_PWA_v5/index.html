@@ -1,0 +1,2794 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14332a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="স্বরবিতান প্রো">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>রবীন্দ্র স্বরবিতান ও গানের খাতা — v5 Verified PWA</title>
+<style>
+:root{
+  --green:#14332a;--green2:#1e5142;--green-soft:#e6f0ec;
+  --gold:#b88635;--gold-soft:#f7edd9;
+  --purple:#4f3590;--purple-soft:#eee9fb;
+  --blue:#1e4d7a;--blue-soft:#e6eff8;
+  --bg:#f4f0e7;--paper:#fffdf8;--ink:#1c2520;--muted:#606d65;--line:#e3dccd;
+  --danger:#a8332c;--danger-soft:#fbeaea;
+  --warn:#92540c;--warn-soft:#fef4e4;
+  --ok:#166534;--ok-soft:#e8f7ee;
+  --shadow:0 4px 18px rgba(20,51,42,.08);
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali","Hind Siliguri",sans-serif;-webkit-tap-highlight-color:transparent}
+
+header{
+  background:linear-gradient(125deg,#0f261f 0%,#184236 58%,#225847 100%);
+  color:#fff;padding:13px max(14px,calc((100vw - 1260px)/2));
+  box-shadow:0 4px 18px rgba(0,0,0,.18);position:sticky;top:0;z-index:30;
+}
+.head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{font-size:clamp(18px,3.2vw,25px);font-weight:800;display:flex;align-items:center;gap:8px}
+.brand-badge{font-size:11px;font-weight:700;background:rgba(184,134,53,.3);border:1px solid rgba(255,222,163,.45);color:#ffe7bd;padding:3px 9px;border-radius:99px}
+.sub{font-size:12px;opacity:.86;margin-top:2px}
+.pdf-status-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;transition:.15s}
+.pill:hover{background:rgba(255,255,255,.2)}
+.pill.ok{background:rgba(34,197,94,.26);border-color:rgba(134,239,172,.55)}
+.pill.miss{background:rgba(217,119,6,.3);border-color:rgba(253,224,71,.55)}
+.pill.warn{background:rgba(234,88,12,.36);border-color:rgba(253,186,116,.65)}
+.dot{width:8px;height:8px;border-radius:50%;background:#fbbf24}
+.pill.ok .dot{background:#4ade80}
+.pill.warn .dot{background:#fb923c}
+
+main{max-width:1260px;margin:0 auto;padding:14px}
+.alert-banner{
+  border-radius:var(--radius);padding:12px 15px;margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;line-height:1.5;
+}
+.alert-banner.hidden{display:none}
+.alert-setup{background:linear-gradient(135deg,#fffaf0,#f7efe0);border:1.5px dashed var(--gold);color:#5c3d0c}
+.alert-danger{background:var(--danger-soft);border:1.5px solid #e4a39e;color:#7a1f19}
+.alert-warn{background:var(--warn-soft);border:1.5px solid #e6c184;color:#6f3e07}
+.alert-ok{background:var(--ok-soft);border:1.5px solid #96d3ac;color:var(--ok)}
+.alert-banner h4{margin:0 0 3px;font-size:14px}
+.alert-banner p{margin:0;font-size:12px}
+
+.stats{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 11px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.stat b{color:var(--ink)}
+
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;background:#e4dfd3;color:#23352d;font-weight:700;padding:9px 14px;border-radius:10px;border:0;cursor:pointer;font-size:13px;transition:.15s}
+.tab.active{background:var(--green);color:#fff;box-shadow:0 2px 10px rgba(20,51,42,.22)}
+.tab .cnt{font-size:11px;opacity:.9;margin-left:4px;padding:1px 6px;border-radius:99px;background:rgba(0,0,0,.1)}
+.tab.active .cnt{background:rgba(255,255,255,.22)}
+
+.panel{display:none}
+.panel.active{display:block}
+
+.toolbar{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow)}
+.search-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button,textarea{font:inherit}
+input[type="text"],input[type="search"],input[type="number"],select,textarea{
+  border:1px solid #d5cebe;border-radius:9px;padding:8px 11px;background:#fff;color:var(--ink);font-size:14px;
+}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(30,81,66,.26);border-color:var(--green2)}
+.search-input{flex:1;min-width:200px}
+button{border:0;border-radius:9px;background:var(--green);color:#fff;padding:8px 12px;cursor:pointer;font-size:13px;font-weight:600;transition:.15s;display:inline-flex;align-items:center;gap:5px}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.42;cursor:not-allowed}
+.secondary{background:#e7e2d6;color:var(--ink)}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.gold-btn{background:var(--gold);color:#fff}
+.blue-btn{background:var(--blue);color:#fff}
+.danger-btn{background:#f8e2e0;color:var(--danger)}
+.ok-btn{background:#1b6e42;color:#fff}
+
+.alpha-bar{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.alpha{padding:4px 9px;font-size:12px;border-radius:7px;background:#efebe0;color:var(--ink);font-weight:700;cursor:pointer;border:1px solid transparent}
+.alpha:hover{background:#e2dccd}
+.alpha.active{background:var(--green);color:#fff}
+
+.select-bar{
+  margin-top:10px;background:var(--blue-soft);border:1px solid #bdd4eb;border-radius:11px;
+  padding:9px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+}
+.select-bar.hidden{display:none}
+
+.results-meta{display:flex;justify-content:space-between;align-items:center;margin:11px 2px 8px;font-size:12px;color:var(--muted);flex-wrap:wrap;gap:6px}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:10px}
+.song{
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 13px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:9px;
+  transition:transform .12s,box-shadow .12s,border-color .12s;
+}
+.song:hover{transform:translateY(-1px);box-shadow:var(--shadow);border-color:#cfc6b3}
+.song.selected{border-color:var(--blue);box-shadow:0 0 0 2px rgba(30,77,122,.2)}
+.song-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.song-title-wrap{display:flex;align-items:flex-start;gap:7px;min-width:0;flex:1}
+.song-chk{width:17px;height:17px;margin-top:3px;accent-color:var(--blue);cursor:pointer;flex-shrink:0}
+.song-title{font-weight:700;font-size:15px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.badges{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.badge{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.b-sresto{background:var(--green-soft);color:var(--green)}
+.b-swara{background:var(--gold-soft);color:#755114}
+.b-img{background:var(--blue-soft);color:var(--blue)}
+.b-text{background:var(--purple-soft);color:var(--purple)}
+.b-both{background:#e2f2fb;color:#0e537c}
+.b-ver{background:var(--ok-soft);color:var(--ok)}
+.b-rev{background:var(--warn-soft);color:var(--warn)}
+.meta{font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;line-height:1.45;margin-top:3px}
+.note-chip{background:#f5f0e2;color:#5a4620;border:1px solid #e6dbc0;border-radius:7px;padding:3px 7px;font-size:11px;margin-top:4px;display:inline-block}
+.song-actions{display:flex;gap:5px;flex-wrap:wrap}
+.song-actions button{font-size:12px;padding:6px 9px}
+.fav-btn{background:#f2ead8;color:#745316}
+.fav-btn.on{background:#c79338;color:#fff}
+
+.vol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:10px;margin-top:10px}
+.vol-card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+.vol-card h4{margin:0 0 5px;font-size:15px;color:var(--green)}
+.vol-card p{margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.5}
+.vol-btns{display:flex;gap:6px;flex-wrap:wrap}
+
+/* READER */
+.reader-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.reader-group{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.reader-shell{margin-top:10px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.reader-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line);background:#faf6ec}
+.reader-title{font-weight:800;font-size:15px;color:var(--green)}
+.reader-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.canvas-wrap{
+  background:#cfc9bc;min-height:66vh;max-height:82vh;overflow:auto;
+  display:flex;justify-content:center;align-items:flex-start;gap:12px;padding:14px;
+  touch-action:pan-x pan-y;position:relative;
+}
+.canvas-wrap.theme-sepia{background:#c7b89c}
+.canvas-wrap.theme-sepia canvas,.canvas-wrap.theme-sepia .img-page{filter:sepia(.32) contrast(1.06) brightness(.97)}
+.canvas-wrap.theme-dark{background:#181c1a}
+.canvas-wrap.theme-dark canvas,.canvas-wrap.theme-dark .img-page{filter:invert(.91) hue-rotate(180deg) contrast(1.08)}
+.canvas-wrap.theme-crisp canvas,.canvas-wrap.theme-crisp .img-page{filter:contrast(1.32) brightness(1.03)}
+canvas,.img-page{display:block;max-width:100%;height:auto;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.22);border-radius:3px}
+.text-reader-sheet{background:#fffdf9;max-width:780px;width:100%;padding:28px 30px;border-radius:10px;box-shadow:0 4px 22px rgba(0,0,0,.15);color:#1a221d;line-height:1.85}
+.text-reader-sheet h2{margin:0 0 6px;color:var(--green);font-size:22px}
+.text-reader-meta{font-size:13px;color:var(--muted);padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap}
+.text-reader-lyrics{white-space:pre-wrap;font-size:16px;font-weight:500}
+.text-reader-swara{margin-top:18px;border-top:1px dashed var(--line);white-space:pre-wrap;font-family:"Noto Sans Bengali",monospace;font-size:14px;background:#faf6ec;padding:14px;border-radius:10px}
+.reader-msg{padding:42px 20px;text-align:center;color:#3d4741;max-width:480px}
+
+/* A4 STUDIO */
+.a4-grid{display:grid;grid-template-columns:360px 1fr;gap:14px;align-items:start}
+.a4-panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.a4-panel h3{margin:0 0 10px;font-size:16px;color:var(--green)}
+.a4-preview-wrap{
+  background:#5c615e;border-radius:var(--radius);padding:16px;min-height:74vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;overflow:auto;
+}
+.a4-preview-canvas{background:#fff;box-shadow:0 12px 34px rgba(0,0,0,.38);max-width:100%;height:auto;border-radius:2px}
+.a4-status{color:#f3f4f6;font-size:12px;background:rgba(0,0,0,.38);padding:6px 13px;border-radius:99px;text-align:center}
+.a4-pager{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.32);padding:6px 12px;border-radius:10px;color:#fff;font-size:12px}
+.a4-pager.hidden{display:none}
+.readability-box{border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12px;line-height:1.5}
+.readability-box.good{background:var(--ok-soft);border:1px solid #8fd1a6;color:var(--ok)}
+.readability-box.medium{background:var(--warn-soft);border:1px solid #e7c07b;color:var(--warn)}
+.readability-box.poor{background:var(--danger-soft);border:1px solid #e3a19c;color:var(--danger)}
+.readability-box.hidden{display:none}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%}
+.check-row{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0;cursor:pointer}
+.check-row input{width:auto;accent-color:var(--green)}
+.inline-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* MODALS & TABLES */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,28,23,.58);display:none;align-items:center;justify-content:center;padding:12px;z-index:100;overflow:auto}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--paper);border-radius:16px;max-width:650px;width:100%;max-height:92vh;overflow-y:auto;padding:18px;box-shadow:0 18px 46px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 12px;color:var(--green);display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mode-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+.mode-tab{padding:8px 6px;border-radius:10px;background:#e8e3d6;color:var(--ink);font-size:12px;font-weight:700;justify-content:center;text-align:center}
+.mode-tab.active{background:var(--green);color:#fff}
+.img-preview-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:8px}
+.img-thumb{border:1px solid var(--line);border-radius:8px;padding:4px;background:#fff;text-align:center}
+.img-thumb img{width:100%;height:96px;object-fit:cover;border-radius:5px;display:block}
+.img-thumb-btns{display:flex;justify-content:center;gap:3px;margin-top:4px}
+.img-thumb-btns button{padding:3px 6px;font-size:11px}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap}
+
+.val-table-wrap{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:#fff}
+table.val-tbl{width:100%;border-collapse:collapse;font-size:12px}
+table.val-tbl th,table.val-tbl td{padding:6px 8px;border-bottom:1px solid #eee9dc;text-align:left}
+table.val-tbl th{background:#f5f0e3;position:sticky;top:0;color:var(--green)}
+tr.row-err{background:#fdecec;color:#8a1c16}
+tr.row-dup{background:#fef5e4;color:#804b08}
+tr.row-ok{background:#f2fbf5}
+
+.storage-bar{height:10px;background:#e6e0d2;border-radius:99px;overflow:hidden;margin:8px 0}
+.storage-fill{height:100%;background:linear-gradient(90deg,var(--green2),var(--gold));transition:width .3s}
+.info-card{background:#faf6ec;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:10px;font-size:12.5px;line-height:1.55}
+
+.empty{padding:32px 18px;text-align:center;color:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:12px;margin-top:10px;font-size:13px}
+footer{max-width:1260px;margin:18px auto 26px;padding:0 14px;color:var(--muted);font-size:12px;line-height:1.65}
+
+/* DEDICATED MULTI-SHEET A4 PRINT STAGE */
+#printStage{display:none}
+@media print{
+  body > *:not(#printStage){display:none!important}
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  #printStage{display:block!important;width:100%;background:#fff}
+  .print-sheet{
+    display:flex;align-items:center;justify-content:center;
+    width:100vw;height:100vh;page-break-after:always;break-after:page;page-break-inside:avoid;
+  }
+  .print-sheet:last-child{page-break-after:auto;break-after:auto}
+  .print-sheet img{max-width:100%!important;max-height:100%!important;width:auto;height:auto;object-fit:contain;display:block}
+}
+
+@media(max-width:920px){.a4-grid{grid-template-columns:1fr}}
+@media(max-width:680px){
+  main{padding:9px}
+  .results{grid-template-columns:1fr}
+  .canvas-wrap{min-height:56vh;padding:6px}
+  .mode-tabs{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+<style id="dynamicPageStyle">@page{size:A4 portrait;margin:0}</style>
+</head>
+<body>
+
+<header>
+  <div class="head-row">
+    <div>
+      <div class="brand">রবীন্দ্র স্বরবিতান ও গানের খাতা <span class="brand-badge">v5 · Verified Pro</span></div>
+      <div class="sub">শ্রেষ্ঠ স্বরলিপি (অখণ্ড, ২৪০ গান) + স্বরবিতান ১–৫ (২৫৪ গান) + A4 প্রিন্ট ও PDF স্টুডিও</div>
+    </div>
+    <div class="pdf-status-bar">
+      <button class="pill miss" id="pillSresto" title="শ্রেষ্ঠ রবীন্দ্র স্বরলিপি PDF লোড করুন"><span class="dot"></span><span>শ্রেষ্ঠ স্বরলিপি</span></button>
+      <button class="pill miss" id="pillSwara" title="স্বরবিতান ১–৫ PDF লোড করুন"><span class="dot"></span><span>স্বরবিতান ১–৫</span></button>
+      <button class="pill" id="pillExtra" title="৩য় অতিরিক্ত PDF যোগ করুন"><span class="dot"></span><span>+ ৩য় PDF</span></button>
+      <button class="pill" id="pillStorage" title="স্টোরেজ, অফলাইন ক্যাশ ও ব্যাকআপ ম্যানেজার">💾 স্টোরেজ ও অফলাইন</button>
+      <button class="pill ok" id="installPwaBtn" hidden>📲 অ্যাপ ইনস্টল</button>
+    </div>
+  </div>
+</header>
+
+<input type="file" id="fileSresto" accept="application/pdf,.pdf" hidden>
+<input type="file" id="fileSwara" accept="application/pdf,.pdf" hidden>
+<input type="file" id="fileExtra" accept="application/pdf,.pdf" hidden>
+<input type="file" id="importBackupFile" accept="application/json,.json" hidden>
+
+<main>
+  <!-- STORAGE / CACHE WARNING BANNER (Only appears when a real error/warning happens) -->
+  <div class="alert-banner alert-danger hidden" id="storageAlertBanner">
+    <div>
+      <h4 id="storageAlertTitle">স্টোরেজ সতর্কবার্তা</h4>
+      <p id="storageAlertBody"></p>
+    </div>
+    <button class="secondary" id="dismissStorageAlert">বন্ধ করুন</button>
+  </div>
+
+  <!-- FIRST-TIME PDF SETUP BANNER -->
+  <div class="alert-banner alert-setup" id="setupBanner">
+    <div>
+      <h4>মূল ২টি PDF সংযুক্ত করুন (IndexedDB-তে লোকালি ক্যাশ হবে)</h4>
+      <p>একই ফোল্ডারে ওয়েব সার্ভারে রাখলে স্বয়ংক্রিয়ভাবে লোড হবে। সরাসরি খুললে ২টি PDF একবার বেছে দিন বা উইন্ডোতে ড্র্যাগ-অ্যান্ড-ড্রপ করুন। ব্রাউজার স্টোরেজ ডিভাইস কোটার অধীন, তাই মূল PDF ফাইল নিরাপদে সংরক্ষণ করুন।</p>
+    </div>
+    <div class="reader-group">
+      <button class="gold-btn" id="btnPickSresto">১. শ্রেষ্ঠ স্বরলিপি PDF</button>
+      <button id="btnPickSwara">২. স্বরবিতান ১–৫ PDF</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <span class="stat">মোট গান: <b id="statTotal">0</b></span>
+    <span class="stat">শ্রেষ্ঠ স্বরলিপি: <b id="statSresto">0</b></span>
+    <span class="stat">স্বরবিতান ১–৫: <b id="statSwara">0</b></span>
+    <span class="stat">বাইরের সংযোজন: <b id="statCustom">0</b></span>
+    <span class="stat">যাচাইকৃত: <b id="statVerified">0</b></span>
+    <span class="stat">প্রিয়: <b id="statFavs">0</b></span>
+    <span class="stat" id="statOffline">অফলাইন: <b>যাচাই হচ্ছে…</b></span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="library">গান খুঁজুন <span class="cnt" id="tabCntLib">0</span></button>
+    <button class="tab" data-tab="reader">স্বরলিপি রিডার</button>
+    <button class="tab" data-tab="a4studio">A4 প্রিন্ট ও PDF স্টুডিও</button>
+    <button class="tab" data-tab="volumes">খণ্ড ও সূচিপত্র</button>
+    <button class="tab" data-tab="favs">প্রিয় গান <span class="cnt" id="tabCntFav">0</span></button>
+    <button class="tab" data-tab="marks">বুকমার্ক <span class="cnt" id="tabCntMark">0</span></button>
+    <button class="tab" data-tab="recent">সম্প্রতি দেখা</button>
+  </div>
+
+  <!-- 1. LIBRARY TAB -->
+  <section class="panel active" id="library">
+    <div class="toolbar">
+      <div class="search-row">
+        <input class="search-input" id="songSearch" type="search" placeholder="গানের নাম, স্বর-১৬, পর্যায় বা পৃষ্ঠা লিখুন…">
+        <select id="bookFilter">
+          <option value="all">সব বই (৪৯৪+ গান)</option>
+          <option value="sresto">শ্রেষ্ঠ রবীন্দ্র স্বরলিপি (২৪০)</option>
+          <option value="swara">স্বরবিতান ১–৫ (২৫৪)</option>
+          <option value="custom">বাইরের সংযোজন</option>
+        </select>
+        <select id="partFilter"><option value="all">সব খণ্ড</option></select>
+        <select id="statusFilter">
+          <option value="all">সব স্ট্যাটাস</option>
+          <option value="verified">✓ যাচাইকৃত</option>
+          <option value="needs_review">⚠ পর্যালোচনা প্রয়োজন</option>
+          <option value="shared">২ বইয়েই আছে (কমন)</option>
+        </select>
+        <select id="sortSelect">
+          <option value="az">বর্ণানুক্রমিক (অ–হ)</option>
+          <option value="book">বই ও পৃষ্ঠা অনুযায়ী</option>
+          <option value="vol">মূল স্বরবিতান খণ্ড</option>
+        </select>
+        <button class="secondary" id="clearSearch">মুছুন</button>
+        <button class="blue-btn" id="toggleSelectMode">☑ নির্বাচন মোড</button>
+        <button class="gold-btn" id="openAddModal">+ গান যোগ</button>
+      </div>
+      <div class="alpha-bar" id="alphaBar"></div>
+    </div>
+
+    <div class="select-bar hidden" id="selectBar">
+      <div><b id="selectedCountText">০টি গান নির্বাচিত</b> — যেকোনো গান বেছে একসাথে A4 PDF গানের বই তৈরি করুন।</div>
+      <div class="reader-group">
+        <button class="gold-btn" id="exportSelectedPdfBtn">📚 নির্বাচিত গানের A4 PDF বই</button>
+        <button class="secondary" id="clearSelectedBtn">নির্বাচন মুছুন</button>
+      </div>
+    </div>
+
+    <div class="results-meta">
+      <span id="matchCount">লোড হচ্ছে…</span>
+      <span>কোনো গানের পৃষ্ঠা বাদ পড়ে না — বড় গানে মাল্টি-পেজ A4 অপশন পাবেন।</span>
+    </div>
+    <div id="results" class="results"></div>
+  </section>
+
+  <!-- 2. READER TAB -->
+  <section class="panel" id="reader">
+    <div class="toolbar reader-bar">
+      <div class="reader-group">
+        <select id="readerBook">
+          <option value="sresto">শ্রেষ্ঠ রবীন্দ্র স্বরলিপি (৭৮৪ পৃ.)</option>
+          <option value="swara">স্বরবিতান ১–৫ (৭৬২ পৃ.)</option>
+          <option value="extra">৩য় অতিরিক্ত PDF</option>
+        </select>
+        <label style="font-size:13px">PDF পৃষ্ঠা <input id="pageInput" type="number" min="1" max="784" value="27" style="width:82px"></label>
+        <button id="goPage">খুলুন</button>
+        <button class="secondary" id="prevBtn">← আগের</button>
+        <button class="secondary" id="nextBtn">পরের →</button>
+      </div>
+      <div class="reader-group">
+        <button class="blue-btn" id="readerToA4Btn">🖨️ A4 প্রিন্ট / PDF স্টুডিও</button>
+        <button class="secondary" id="bookmarkPage">☆ বুকমার্ক</button>
+        <button class="secondary" id="editMetaBtn" title="গানের পৃষ্ঠা সীমা, নোট বা যাচাই স্ট্যাটাস সম্পাদনা করুন">✎ সম্পাদনা / যাচাই</button>
+        <select id="themeSelect">
+          <option value="normal">সাধারণ</option>
+          <option value="crisp">স্পষ্ট কালি</option>
+          <option value="sepia">সেপিয়া</option>
+          <option value="dark">ডার্ক মোড</option>
+        </select>
+        <button class="secondary" id="zoomOut">−</button>
+        <button class="secondary" id="zoomIn">+</button>
+        <button class="secondary" id="fitBtn">Fit</button>
+        <button class="secondary" id="spreadBtn">২ পৃষ্ঠা</button>
+        <button class="secondary" id="fsBtn">Full</button>
+      </div>
+    </div>
+    <div class="reader-shell" id="readerShell">
+      <div class="reader-head">
+        <div>
+          <div class="reader-title" id="readerSongTitle">স্বরলিপি রিডার</div>
+          <div class="reader-sub" id="readerPageLabel">যেকোনো গান খুলুন বা PDF পৃষ্ঠা লিখুন</div>
+        </div>
+        <div class="reader-group">
+          <button class="ghost" id="btnPrevSong">⟨ আগের গান</button>
+          <button class="ghost" id="btnNextSong">পরের গান ⟩</button>
+        </div>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="reader-msg" id="readerMsg">
+          <h3>PDF লোড হয়নি</h3>
+          <p>উপরের বোতামে ক্লিক করে PDF ফাইলটি নির্বাচন করুন।</p>
+          <button class="gold-btn" id="msgLoadBtn">এই বইয়ের PDF বেছে নিন</button>
+        </div>
+        <canvas id="pdfCanvas1" hidden></canvas>
+        <canvas id="pdfCanvas2" hidden></canvas>
+        <div id="customViewWrap" hidden style="display:flex;flex-direction:column;align-items:center;gap:14px;width:100%"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. A4 PRINT & PDF STUDIO TAB -->
+  <section class="panel" id="a4studio">
+    <div class="a4-grid">
+      <div class="a4-panel">
+        <h3>A4 প্রিন্ট ও PDF স্টুডিও (পূর্ণাঙ্গ গান)</h3>
+        <div class="field">
+          <label>নির্বাচিত গান</label>
+          <input id="a4TitleInput" type="text" placeholder="গানের নাম">
+        </div>
+        <div id="a4PdfRangeBox">
+          <div class="field">
+            <label>উৎস বই</label>
+            <select id="a4BookSelect">
+              <option value="sresto">শ্রেষ্ঠ রবীন্দ্র স্বরলিপি</option>
+              <option value="swara">স্বরবিতান ১–৫</option>
+              <option value="extra">৩য় অতিরিক্ত PDF</option>
+            </select>
+          </div>
+          <div class="inline-2">
+            <div class="field"><label>শুরু PDF পৃষ্ঠা</label><input id="a4StartPage" type="number" min="1" max="999" value="27"></div>
+            <div class="field"><label>শেষ PDF পৃষ্ঠা</label><input id="a4EndPage" type="number" min="1" max="999" value="31"></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>আউটপুট মোড (Output Mode)</label>
+          <select id="a4OutputMode">
+            <option value="onepage">১ পাতায় A4 — কম্প্যাক্ট (পুরো গান এক পৃষ্ঠায়)</option>
+            <option value="multipage">মাল্টি-পেজ A4 — পড়ার যোগ্য (অক্ষর বড় ও স্পষ্ট)</option>
+          </select>
+        </div>
+
+        <div class="field" id="a4OnePageLayoutBox">
+          <label>১ পাতার লেআউট</label>
+          <select id="a4Layout">
+            <option value="auto">স্মার্ট অটো-ফিট (সর্বোচ্চ বড় ও স্পষ্ট)</option>
+            <option value="col2-p">২ কলাম — A4 Portrait</option>
+            <option value="col2-l">২ কলাম — A4 Landscape</option>
+            <option value="stack-p">১ কলাম লম্বা — A4 Portrait</option>
+            <option value="grid-p">গ্রিড — A4 Portrait</option>
+            <option value="grid-l">গ্রিড — A4 Landscape</option>
+          </select>
+        </div>
+
+        <div class="field" id="a4MultiLayoutBox" hidden>
+          <label>মাল্টি-পেজ A4 সাজানোর ধরন</label>
+          <select id="a4MultiPerSheet">
+            <option value="1">প্রতি A4-এ ১ পাতা (Portrait — সর্বোচ্চ বড় স্বরলিপি)</option>
+            <option value="2-l" selected>প্রতি A4-এ ২ পাতা (Landscape — আরামদায়ক ও কাগজ সাশ্রয়ী)</option>
+            <option value="2-p">প্রতি A4-এ ২ পাতা (Portrait — বাঁধাইয়ের উপযোগী)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>প্রিন্ট রেজোলিউশন (DPI)</label>
+          <select id="a4Dpi">
+            <option value="170">স্ট্যান্ডার্ড (১৭০ DPI — দ্রুত / কম RAM)</option>
+            <option value="210" selected>উচ্চমান (২১০ DPI — প্রিন্টের জন্য সেরা)</option>
+            <option value="250">অতি-স্পষ্ট (২৫০ DPI — সূক্ষ্ম স্বরলিপি)</option>
+          </select>
+        </div>
+
+        <label class="check-row"><input type="checkbox" id="a4AutoCrop" checked> ফাঁকা মার্জিন ছাঁটুন (Auto-Crop)</label>
+        <label class="check-row"><input type="checkbox" id="a4CleanScan" checked> স্পষ্ট কালি ও সাদা ব্যাকগ্রাউন্ড (Ink-Saver)</label>
+        <label class="check-row"><input type="checkbox" id="a4ShowHeader" checked> উপরে গানের নাম ও স্কেল/তাল হেডার</label>
+
+        <div class="field" style="margin-top:8px">
+          <label>হেডার নোট (স্কেল / তাল / রাগ)</label>
+          <input id="a4SubNote" type="text" placeholder="যেমন: স্কেল B♭ · দাদরা · ক্যাপো ৩">
+        </div>
+
+        <!-- READABILITY QUALITY WARNING BOX (Issue 5!) -->
+        <div class="readability-box hidden" id="readabilityBox">
+          <div id="readabilityText"></div>
+          <button id="switchToMultiBtn" class="ok-btn" style="margin-top:7px;font-size:12px;padding:6px 10px" hidden>→ মাল্টি-পেজ A4 (পড়ার যোগ্য) মোডে যান</button>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">
+          <button id="a4BuildBtn" class="secondary" style="justify-content:center">🔄 A4 প্রিভিউ তৈরি / আপডেট করুন</button>
+          <button id="a4PrintBtn" style="justify-content:center;padding:11px">🖨️ সরাসরি A4 প্রিন্ট করুন</button>
+          <button id="a4DownloadPdfBtn" class="gold-btn" style="justify-content:center;padding:11px">⬇ A4 PDF ডাউনলোড করুন</button>
+        </div>
+      </div>
+
+      <div class="a4-preview-wrap">
+        <div class="a4-status" id="a4Status">যেকোনো গানের "A4 PDF" বোতামে ক্লিক করুন অথবা পৃষ্ঠা দিয়ে প্রিভিউ তৈরি করুন।</div>
+        <div class="a4-pager hidden" id="a4Pager">
+          <button class="secondary" id="a4PrevSheet" style="padding:5px 9px;font-size:12px">← আগের A4</button>
+          <span id="a4SheetLabel">A4 পাতা ১ / ১</span>
+          <button class="secondary" id="a4NextSheet" style="padding:5px 9px;font-size:12px">পরের A4 →</button>
+        </div>
+        <canvas id="a4PreviewCanvas" class="a4-preview-canvas" width="840" height="1188"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. VOLUMES TAB -->
+  <section class="panel" id="volumes">
+    <div class="toolbar">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <strong>দুই বইয়ের খণ্ডভিত্তিক সূচিপত্র ও যাচাইকৃত মুদ্রিত পৃষ্ঠা ক্যালকুলেটর</strong>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px">সকল খণ্ডের (মোট ৪৯৪ গান) প্রকৃত অফসেট মূল স্ক্যান থেকে যাচাইকৃত।</div>
+        </div>
+        <div class="reader-group">
+          <select id="calcVol">
+            <option value="sresto1">শ্রেষ্ঠ স্বরলিপি — খণ্ড ১ (১–১১৬)</option>
+            <option value="sresto2">শ্রেষ্ঠ স্বরলিপি — খণ্ড ২ (১১৭–২৩২)</option>
+            <option value="sresto3">শ্রেষ্ঠ স্বরলিপি — খণ্ড ৩ (২৩৩–৩৪৮)</option>
+            <option value="sresto4">শ্রেষ্ঠ স্বরলিপি — খণ্ড ৪ (৩৪৯–৪৬৪)</option>
+            <option value="sresto5">শ্রেষ্ঠ স্বরলিপি — খণ্ড ৫ (৪৬৫–৫৮০)</option>
+            <option value="sresto6">শ্রেষ্ঠ স্বরলিপি — খণ্ড ৬ (৫৮১–৬৯৬)</option>
+            <option value="swara1">স্বরবিতান খণ্ড ১ (৭–১৪৭)</option>
+            <option value="swara2">স্বরবিতান খণ্ড ২ (১–১৬৪)</option>
+            <option value="swara3">স্বরবিতান খণ্ড ৩ (৭–১৫৩)</option>
+            <option value="swara4">স্বরবিতান খণ্ড ৪ (১–১২৪)</option>
+            <option value="swara5">স্বরবিতান খণ্ড ৫ (৭–১৩৩)</option>
+          </select>
+          <input id="calcPage" type="number" min="1" max="700" placeholder="মুদ্রিত পৃ." style="width:110px">
+          <button id="calcGo">যান</button>
+        </div>
+      </div>
+    </div>
+    <div class="vol-grid" id="volGrid"></div>
+  </section>
+
+  <!-- 5. FAVORITES TAB -->
+  <section class="panel" id="favs">
+    <div class="results-meta">
+      <strong>আপনার প্রিয় গান</strong>
+      <div class="reader-group">
+        <button class="gold-btn" id="openFavExportModal">📚 প্রিয় গানের A4 PDF বই</button>
+        <button class="ghost" id="exportBackup">⬇ JSON ব্যাকআপ</button>
+        <button class="ghost" id="importBackupBtn">⬆ JSON রিস্টোর</button>
+      </div>
+    </div>
+    <div id="favBookStatus" class="alert-banner alert-setup hidden"><div id="favBookStatusText"></div></div>
+    <div id="favResults" class="results"></div>
+  </section>
+
+  <!-- 6. BOOKMARKS TAB -->
+  <section class="panel" id="marks">
+    <div class="results-meta"><strong>সংরক্ষিত বুকমার্ক</strong></div>
+    <div id="markResults" class="results"></div>
+  </section>
+
+  <!-- 7. RECENT TAB -->
+  <section class="panel" id="recent">
+    <div class="results-meta"><strong>সম্প্রতি খোলা গান ও পৃষ্ঠা</strong><button class="secondary" id="clearRecent">ইতিহাস মুছুন</button></div>
+    <div id="recentResults" class="results"></div>
+  </section>
+</main>
+
+<!-- ADD / EDIT EXTERNAL SONG MODAL (WITH VALIDATED BULK IMPORTER!) -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <h3><span id="addModalHeading">বাইরে থেকে নতুন গান যোগ করুন</span><button class="secondary" id="closeAddModalX" style="padding:4px 9px">✕</button></h3>
+    <div class="mode-tabs" id="addModeTabs">
+      <button type="button" class="mode-tab active" data-mode="images">🖼️ ছবি / স্ক্যান</button>
+      <button type="button" class="mode-tab" data-mode="lyrics">📝 গানের কথা</button>
+      <button type="button" class="mode-tab" data-mode="pdf">📄 PDF লিঙ্ক</button>
+      <button type="button" class="mode-tab" data-mode="bulk">📋 বাল্ক ইম্পোর্ট</button>
+    </div>
+
+    <div class="field" id="addTitleField">
+      <label>গানের প্রথম লাইন / শিরোনাম *</label>
+      <input id="addTitle" type="text" placeholder="যেমন: আমার পরান যাহা চায়">
+    </div>
+    <div class="inline-2">
+      <div class="field">
+        <label>পর্যায় / বিভাগ</label>
+        <select id="addParjay">
+          <option value="পূজা">পূজা</option>
+          <option value="প্রেম" selected>প্রেম</option>
+          <option value="প্রকৃতি">প্রকৃতি</option>
+          <option value="স্বদেশ">স্বদেশ</option>
+          <option value="বিচিত্র">বিচিত্র</option>
+          <option value="আনুষ্ঠানিক">আনুষ্ঠানিক</option>
+          <option value="গীতিনাট্য / নৃত্যনাট্য">গীতিনাট্য / নৃত্যনাট্য</option>
+          <option value="অন্যান্য">অন্যান্য</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>রাগ / তাল / স্কেল নোট</label>
+        <input id="addMetaNote" type="text" placeholder="যেমন: খাম্বাজ · দাদরা · স্কেল C">
+      </div>
+    </div>
+
+    <!-- MODE 1: IMAGES -->
+    <div id="modeImagesBox">
+      <div class="field">
+        <label>স্বরলিপি বা গানের ছবি (১ বা একাধিক পাতা — JPG/PNG/WebP)</label>
+        <input id="addImagesInput" type="file" accept="image/*" multiple>
+      </div>
+      <div class="img-preview-list" id="addImgPreview"></div>
+    </div>
+
+    <!-- MODE 2: LYRICS -->
+    <div id="modeLyricsBox" hidden>
+      <div class="field">
+        <label>সম্পূর্ণ গানের কথা *</label>
+        <textarea id="addLyrics" rows="7" placeholder="সম্পূর্ণ গানের কথা লিখুন বা পেস্ট করুন…"></textarea>
+      </div>
+      <div class="field">
+        <label>স্বরলিপি / গিটার কর্ড (ঐচ্ছিক)</label>
+        <textarea id="addSwaraText" rows="4" placeholder="স্থায়ী: সা -রা গা মা… বা কর্ড: G - Em - C - D"></textarea>
+      </div>
+    </div>
+
+    <!-- MODE 3: PDF LINK -->
+    <div id="modePdfBox" hidden>
+      <div class="inline-2">
+        <div class="field">
+          <label>PDF বই</label>
+          <select id="addPdfBook">
+            <option value="extra">৩য় অতিরিক্ত PDF</option>
+            <option value="swara">স্বরবিতান ১–৫ (৭৬২ পৃ.)</option>
+            <option value="sresto">শ্রেষ্ঠ স্বরলিপি (৭৮৪ পৃ.)</option>
+          </select>
+        </div>
+        <div class="field"><label>খণ্ড</label><input id="addPdfPart" type="text" value="অতিরিক্ত" placeholder="যেমন খণ্ড ৬"></div>
+      </div>
+      <div class="inline-2">
+        <div class="field"><label>শুরু PDF পৃষ্ঠা *</label><input id="addPdfStart" type="number" min="1" max="2000" placeholder="যেমন ১২"></div>
+        <div class="field"><label>শেষ PDF পৃষ্ঠা *</label><input id="addPdfEnd" type="number" min="1" max="2000" placeholder="যেমন ১৫"></div>
+      </div>
+    </div>
+
+    <!-- MODE 4: VALIDATED BULK IMPORTER (Issue 3 FIXED!) -->
+    <div id="modeBulkBox" hidden>
+      <div class="inline-2">
+        <div class="field">
+          <label>লক্ষ্য PDF বই</label>
+          <select id="bulkBook">
+            <option value="extra">৩য় অতিরিক্ত PDF</option>
+            <option value="swara">স্বরবিতান ১–৫</option>
+            <option value="sresto">শ্রেষ্ঠ রবীন্দ্র স্বরলিপি</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>খণ্ড / লেবেল</label>
+          <input id="bulkPartLabel" type="text" value="অতিরিক্ত খণ্ড" placeholder="যেমন খণ্ড ৬">
+        </div>
+      </div>
+      <div class="inline-2">
+        <div class="field">
+          <label>পৃষ্ঠা অফসেট (PDF − মুদ্রিত)</label>
+          <input id="bulkOffset" type="number" value="0">
+        </div>
+        <div class="field">
+          <label>শেষ গানের শেষ PDF পৃষ্ঠা * (আবশ্যক)</label>
+          <input id="bulkLastEnd" type="number" min="1" max="5000" placeholder="যেমন ১৫০">
+        </div>
+      </div>
+      <div id="bulkPdfInfo" class="info-card" style="margin-bottom:8px;padding:8px 10px"></div>
+      <div class="field">
+        <label>প্রতি লাইনে: <b>গানের নাম | মুদ্রিত পৃষ্ঠা</b> অথবা <b>গানের নাম | শুরু-শেষ</b></label>
+        <textarea id="bulkText" rows="6" placeholder="আমার পরান যাহা চায় | ১২&#10;মোর ভাবনারে কী হাওয়ায় | ১৫-১৭&#10;পুরানো সেই দিনের কথা | ১৮"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="blue-btn" id="bulkValidateBtn">🔍 যাচাই ও প্রিভিউ দেখুন</button>
+        <label class="check-row" style="margin:0"><input type="checkbox" id="bulkSkipDup" checked> ডুপ্লিকেট গান বাদ দিন</label>
+      </div>
+      <div id="bulkSummary" style="margin-top:8px;font-size:12px"></div>
+      <div id="bulkTableWrap" class="val-table-wrap" hidden>
+        <table class="val-tbl">
+          <thead><tr><th>গান</th><th>মুদ্রিত</th><th>PDF সীমা</th><th>পাতা</th><th>স্ট্যাটাস</th></tr></thead>
+          <tbody id="bulkTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="secondary" id="closeAddModal">বাতিল</button>
+      <button id="saveCustomSong">সংরক্ষণ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- SONG EDIT / VERIFICATION / OVERRIDE MODAL (Phase 1 & 4) -->
+<div class="modal-backdrop" id="editMetaModal">
+  <div class="modal" style="max-width:480px">
+    <h3>গান যাচাই ও নোট সম্পাদনা <button class="secondary" id="closeMetaX" style="padding:4px 9px">✕</button></h3>
+    <div id="metaSongName" style="font-size:14px;font-weight:700;color:var(--green);margin-bottom:10px"></div>
+    <div id="metaPdfOverrideBox" class="inline-2">
+      <div class="field"><label>শুরু PDF পৃষ্ঠা</label><input id="metaStartPdf" type="number" min="1" max="2000"></div>
+      <div class="field"><label>শেষ PDF পৃষ্ঠা</label><input id="metaEndPdf" type="number" min="1" max="2000"></div>
+    </div>
+    <div class="field">
+      <label>যাচাই স্ট্যাটাস (Index Integrity)</label>
+      <select id="metaStatus">
+        <option value="verified">✓ যাচাইকৃত (Verified)</option>
+        <option value="needs_review">⚠ পর্যালোচনা প্রয়োজন (Needs Review)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>ব্যক্তিগত গায়কি নোট (স্কেল / তাল / কর্ড — A4 হেডারেও যাবে)</label>
+      <textarea id="metaNoteInput" rows="3" placeholder="যেমন: স্কেল B♭ · দাদরা · ক্যাপো ৩"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="secondary" id="resetMetaOverride" style="margin-right:auto">ডিফল্ট রিসেট</button>
+      <button class="secondary" id="closeMetaModal">বাতিল</button>
+      <button id="saveMetaBtn">সংরক্ষণ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOOK EXPORT OPTIONS MODAL (FAVOURITES OR SELECTED SONGS — Issue 1 & 5 FIXED!) -->
+<div class="modal-backdrop" id="bookExportModal">
+  <div class="modal" style="max-width:500px">
+    <h3><span id="bookExportHeading">A4 PDF গানের বই তৈরি</span><button class="secondary" id="closeBookExpX" style="padding:4px 9px">✕</button></h3>
+    <div id="bookExportSummary" class="info-card"></div>
+    <div class="field">
+      <label>প্রতিটি গান কীভাবে সাজানো হবে?</label>
+      <select id="bookExportMode">
+        <option value="smart" selected>স্মার্ট (১–৪ পাতার গান → ১ A4; ৫+ পাতার বড় গান → মাল্টি-পেজ A4)</option>
+        <option value="multipage">সব গান মাল্টি-পেজ A4 — পড়ার যোগ্য (প্রতি A4-এ ২ পাতা)</option>
+        <option value="multipage1">সব গান মাল্টি-পেজ A4 — সর্বোচ্চ বড় (প্রতি A4-এ ১ পাতা)</option>
+        <option value="onepage">সব গান ১ পাতায় A4 — কম্প্যাক্ট (কোনো পাতা বাদ নয়, বড় গানে ছোট হতে পারে)</option>
+      </select>
+    </div>
+    <label class="check-row"><input type="checkbox" id="bookExportPortrait" checked> সব পাতা Portrait (লম্বালম্বি) লক করুন (বই বাঁধাইয়ের জন্য সেরা)</label>
+    <div class="field" style="margin-top:8px">
+      <label>ফাইলের নাম</label>
+      <input id="bookExportFilename" type="text" value="Rabindra_Ganer_Boi_A4.pdf">
+    </div>
+    <div id="bookExportProgress" class="info-card" hidden style="background:#eef7f2;border-color:#9dd4b2;color:#14332a"></div>
+    <div class="modal-actions">
+      <button class="secondary" id="closeBookExpModal">বন্ধ করুন</button>
+      <button class="gold-btn" id="startBookExportBtn">⬇ A4 PDF বই তৈরি ও ডাউনলোড করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- STORAGE, PERSISTENCE & OFFLINE CACHE MANAGER MODAL (Issues 2 & 4 FIXED!) -->
+<div class="modal-backdrop" id="storageModal">
+  <div class="modal" style="max-width:560px">
+    <h3>💾 স্টোরেজ, অফলাইন ক্যাশ ও PDF ব্যাকআপ <button class="secondary" id="closeStorageX" style="padding:4px 9px">✕</button></h3>
+
+    <div class="info-card">
+      <strong>১. অফলাইন ক্যাশ স্ট্যাটাস (Service Worker ও PDF.js)</strong>
+      <div id="swDetailStatus" style="margin-top:5px">যাচাই হচ্ছে…</div>
+      <div class="reader-group" style="margin-top:8px">
+        <button class="secondary" id="recheckOfflineBtn" style="font-size:12px;padding:6px 10px">🔄 পুনরায় যাচাই</button>
+        <button class="blue-btn" id="retryCacheLibsBtn" style="font-size:12px;padding:6px 10px">⬇ PDF.js পুনরায় ক্যাশ করুন</button>
+      </div>
+    </div>
+
+    <div class="info-card">
+      <strong>২. ব্রাউজার স্টোরেজ কোটা ও স্থায়িত্ব (Persistent Storage)</strong>
+      <div id="quotaText" style="margin-top:5px">হিসাব হচ্ছে…</div>
+      <div class="storage-bar"><div class="storage-fill" id="storageFill" style="width:0%"></div></div>
+      <div id="persistText" style="font-size:12px;margin-bottom:6px"></div>
+      <p style="font-size:11.5px;color:var(--muted);margin:0 0 8px">
+        দ্রষ্টব্য: ব্রাউজারের IndexedDB স্টোরেজ ডিভাইসের ফাঁকা জায়গা ও ব্রাউজার নীতির উপর নির্ভরশীল; এটি চিরস্থায়ী নয়। মূল PDF ফাইল দুটি ও JSON ব্যাকআপ আলাদাভাবে সংরক্ষণ করুন।
+      </p>
+      <button class="ok-btn" id="reqPersistBtn" style="font-size:12px;padding:6px 10px">🔒 স্থায়ী স্টোরেজ অনুরোধ করুন</button>
+    </div>
+
+    <div class="info-card">
+      <strong>৩. সংরক্ষিত PDF ফাইল (Re-Import / ব্যাকআপ ডাউনলোড)</strong>
+      <div id="pdfVaultList" style="margin-top:8px;display:flex;flex-direction:column;gap:7px"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="danger-btn" id="clearPdfCache" style="margin-right:auto">সব PDF ক্যাশ মুছুন</button>
+      <button class="secondary" id="closeStorageModal">বন্ধ করুন</button>
+    </div>
+  </div>
+</div>
+
+<!-- MULTI-PAGE A4 PRINT STAGE -->
+<div id="printStage"></div>
+
+<footer>
+  <b>রবীন্দ্র স্বরবিতান প্রো v5:</b> ৪৯৪টি যাচাইকৃত গান · কোনো পাতা কাটা ছাড়াই ১-পাতা ও মাল্টি-পেজ A4 PDF · প্রকৃত অফলাইন ক্যাশ যাচাই · ব্রাউজার IndexedDB স্টোরেজ কোটা মনিটরিং।
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+/* =====================================================================
+   1. VERIFIED BOOK METADATA & 494-SONG INDEX (PHASE 1 INTEGRITY)
+   ===================================================================== */
+const BOOKS = {
+  sresto: {
+    id: "sresto",
+    name: "শ্রেষ্ঠ রবীন্দ্র স্বরলিপি (অখণ্ড)",
+    short: "শ্রেষ্ঠ স্বরলিপি",
+    file: "Sresto-Rabindra Sangeet Swaralipi _copy.pdf",
+    pages: 784,
+    parts: [
+      { label:"খণ্ড ১", pStart:1,   pEnd:116, offset:26, tocPdf:21,  alphaPdf:23,  startPdf:27,  endPdf:142, guidePdf:143 },
+      { label:"খণ্ড ২", pStart:117, pEnd:232, offset:38, tocPdf:149, alphaPdf:151, startPdf:155, endPdf:270, guidePdf:271 },
+      { label:"খণ্ড ৩", pStart:233, pEnd:348, offset:50, tocPdf:277, alphaPdf:279, startPdf:283, endPdf:398, guidePdf:399 },
+      { label:"খণ্ড ৪", pStart:349, pEnd:464, offset:62, tocPdf:405, alphaPdf:407, startPdf:411, endPdf:526, guidePdf:527 },
+      { label:"খণ্ড ৫", pStart:465, pEnd:580, offset:74, tocPdf:533, alphaPdf:535, startPdf:539, endPdf:654, guidePdf:655 },
+      { label:"খণ্ড ৬", pStart:581, pEnd:696, offset:86, tocPdf:661, alphaPdf:663, startPdf:667, endPdf:782, guidePdf:783 }
+    ]
+  },
+  swara: {
+    id: "swara",
+    name: "স্বরবিতান সংকলন (খণ্ড ১–৫)",
+    short: "স্বরবিতান ১–৫",
+    file: "2015.336944.Swarabitan-.pdf",
+    pages: 762,
+    parts: [
+      { label:"খণ্ড ১", tocPdf:4,   startPdf:8,   endPdf:148, guidePdf:150 },
+      { label:"খণ্ড ২", tocPdf:156, startPdf:160, endPdf:324, guidePdf:154 },
+      { label:"খণ্ড ৩", tocPdf:328, startPdf:332, endPdf:480, guidePdf:484 },
+      { label:"খণ্ড ৪", tocPdf:490, startPdf:494, endPdf:618, guidePdf:620 },
+      { label:"খণ্ড ৫", tocPdf:624, startPdf:628, endPdf:754, guidePdf:756 }
+    ]
+  },
+  extra: {
+    id: "extra",
+    name: "৩য় অতিরিক্ত স্বরলিপি PDF",
+    short: "৩য় PDF",
+    file: "",
+    pages: 0,
+    parts: []
+  }
+};
+
+const SRESTO_RAW = [["বাজাও রে মোহন বাঁশি", 1, 21], ["তুমি যত ভার দিয়েছ সে ভার", 6, 26], ["আকাশ ভরা সূর্য তারা, বিশ্বভরা প্রাণ", 10, 30], ["তোমার হল শুরু, আমার হল সারা", 14, 16], ["অল্প লইয়া থাকি, তাই মোর", 16, 4], ["কী পাই নি তারি হিসাব মিলাতে", 18, 1], ["আষাঢ় সন্ধ্যা ঘনিয়ে এল", 21, 37], ["দিয়ে গেনু বসন্তের এই গানখানি", 24, 3], ["অন্ধজনে দেহো আলো", 26, 27], ["মালা হতে খসে-পড়া ফুলের একটি দল", 34, 42], ["যদি এ আমার হৃদয়দুয়ার", 38, 27], ["আমার খেলা যখন ছিল তোমার সনে", 42, 37], ["অগ্নিবীণা বাজাও তুমি কেমন ক'রে", 45, 44], ["তোমার সুরের ধারা ঝরে যেথায়", 47, 15], ["উতল ধারায় বাদল ঝরে", 50, 36], ["চরণধ্বনি শুনি তব, নাথ", 52, 25], ["ছায়া ঘনাইছে বনে বনে", 55, 30], ["প্রমোদে ঢালিয়া দিনু মন", 57, 32], ["আমি রূপে তোমায় ভুলাব না", 59, 42], ["আজ জ্যোৎস্নারাতে সবাই গেছে বনে", 61, 40], ["আমার হিয়ার মাঝে লুকিয়ে ছিলে", 64, 41], ["আমরা দুজনা স্বর্গ-খেলনা গড়িব না ধরণীতে", 67, 54], ["আমি জেনে শুনে বিষ করেছি পান", 72, 48], ["অলকে কুসুম না দিয়ো", 74, 33], ["সারা জীবন দিল আলো সূর্য গ্রহ চাঁদ", 76, 43], ["সার্থক জনম আমার জন্মেছি এই দেশে", 79, 46], ["আছে দুঃখ, আছে মৃত্যু", 82, 27], ["তুমি এবার আমায় লহো হে নাথ, লহো", 84, 38], ["না চাহিলে যারে পাওয়া যায়", 87, 59], ["সেদিন দুজনে দুলেছিনু বনে", 90, 1], ["গানের ভিতর দিয়ে যখন", 93, 34], ["আরো আরো, প্রভু, আরো আরো", 96, 9], ["দীপ নিবে গেছে মম নিশীথসমীরে", 99, 14], ["তুমি তো সেই যাবেই চ'লে", 102, 30], ["আজ যেমন ক'রে গাইছে আকাশ", 105, 52], ["আকাশে আজ কোন্ চরণের আসা-যাওয়া", 106, 14], ["বঁধু, কোন্ আলো লাগল চোখে", 109, 17], ["তোমারেই করিয়াছি জীবনের ধ্রুবতারা", 113, 23], ["নয় নয় এ মধুর খেলা", 117, 40], ["কোন্ আলোতে প্রাণের প্রদীপ জ্বালিয়ে", 119, 38], ["অশ্রুনদীর সুদূর পারে", 122, 16], ["আমি যখন তাঁর দুয়ারে", 125, 34], ["তুই ফেলে এসেছিস কারে", 128, 7], ["সখী, আঁধারে একলা ঘরে মন মানে না", 131, 2], ["মনে রবে কি না রবে আমারে", 133, 2], ["পেয়েছি ছুটি, বিদায় দেহো ভাই", 135, 40], ["কাছে যবে ছিল পাশে হল না যাওয়া", 139, 2], ["ধীরে ধীরে ধীরে বও, ওগো উতল হাওয়া", 141, 6], ["আমাকে যে বাঁধবে ধরে", 144, 9], ["আমারে তুমি অশেষ করেছ", 146, 39], ["তোমার পতাকা যারে দাও", 149, 4], ["মাঝে মাঝে তব দেখা পাই", 154, 23], ["সুখে আমায় রাখবে কেন", 160, 44], ["চক্ষে আমার তৃষ্ণা", 163, 18], ["সুরের গুরু, দাও গো সুরের দীক্ষা", 166, 5], ["সুখহীন নিশিদিন", 169, 8], ["সর্ব খর্বতারে দহে তব ক্রোধদাহ", 171, 57], ["কথা কোস্ নে লো রাই", 174, 20], ["ভালো যদি বাস, সখী", 175, 35], ["আমার প্রাণের মাঝে সুধা আছে চাও কি", 178, 59], ["রোদনভরা এ বসন্ত", 181, 17], ["গোধূলিগগনে মেঘে ঢেকেছিল তারা", 184, 58], ["আমি মারের সাগর পাড়ি দেব", 186, 52], ["রইল বলে রাখলে কারে", 189, 9], ["যেতে যেতে একলা পথে", 192, 11], ["গায়ে আমার পুলক লাগে", 195, 38], ["যে তোমায় ছাড়ে ছাড়ুক", 197, 46], ["সীমার মাঝে, অসীম, তুমি", 200, 37], ["মধুর, তোমার শেষ যে না পাই", 203, 3], ["তোরা যে যা বলিস ভাই", 206, 56], ["অলি বার বার ফিরে যায়", 210, 48], ["স্বপ্নে আমার মনে হল", 212, 58], ["হে নিরুপমা, গানে যদি লাগে বিহ্বল তান", 217, 59], ["শেষ নাহি যে, শেষ কথা কে বলবে", 223, 43], ["বড়ো আশা করে এসেছি গো", 225, 8], ["ভেঙে মোর ঘরের চাবি", 227, 16], ["বনে যদি ফুটল কুসুম", 230, 30], ["আমার সোনার বাংলা আমি তোমায়", 233, 46], ["ভরা থাক্ স্মৃতিসুধায়", 241, 31], ["অয়ি ভুবনমনোমোহিনী", 244, 47], ["তবু মনে রেখো", 247, 50], ["দিনগুলি মোর সোনার খাঁচায় রইল না", 252, 34], ["আমার সকল দুখের প্রদীপ জ্বেলে", 256, 16], ["কেন চোখের জলে ভিজিয়ে দিলেম না", 259, 41], ["এ পরবাসে রবে কে হায়", 262, 8], ["সহে না যাতনা", 263, 32], ["ওই জানালার ধারে বসে আছে", 265, 20], ["আকাশ জুড়ে শুনিনু ওই বাজে", 268, 34], ["ওরে ভীরু, তোমার হাতে নাই ভুবনের ভার", 271, 43], ["নিশিদিন ভরসা রাখিস", 274, 46], ["ভয় হতে তব অভয়মাঝে", 277, 22], ["বজ্রমানিক দিয়ে গাঁথা", 279, 31], ["ডাকো মোরে আজি এ নিশীথে", 282, 4], ["হে ক্ষণিকের অতিথি", 283, 31], ["হে মোর চিত্ত, পুণ্য তীর্থে", 285, 47], ["আলো আমার, আলো ওগো", 291, 52], ["আমার মুক্তি আলোয় আলোয়", 294, 5], ["ধায় যেন মোর সকল ভালবাসা", 296, 37], ["আমার মল্লিকাবনে যখন প্রথম", 299, 5], ["আগুনের পরশমণি ছোঁয়াও প্রাণে", 302, 43], ["এসো গো, জ্বেলে দিয়ে যাও", 305, 58], ["চলে যায় মরি হায়", 307, 5], ["হৃদয়ের এ কূল, ও কূল", 310, 10], ["যা হারিয়ে যায় তা আগলে ব'সে", 314, 38], ["আমি হৃদয়ের কথা বলিতে ব্যাকুল", 316, 48], ["আনন্দধারা বহিছে ভুবনে", 318, 45], ["আবার যদি ইচ্ছা কর আবার আসি ফিরে", 320, 43], ["আমার হৃদয় তোমার আপন হাতের", 323, 14], ["আমি চঞ্চল হে", 326, 36], ["কণ্ঠে নিলেম গান (আমার শেষ পারানির কড়ি)", 330, 30], ["অরূপ, তোমার বাণী", 332, 3], ["এসো শ্যামল সুন্দর", 335, 54], ["না গো, এই যে ধুলা আমার না এ", 337, 43], ["আজি ঝরো ঝরো মুখর বাদরদিনে", 340, 59], ["অশ্রুভরা বেদনা দিকে দিকে জাগে", 347, 2], ["শীতের হাওয়ায় লাগল নাচন", 349, 15], ["হে মাধবী, দ্বিধা কেন", 352, 5], ["আজ তোমারে দেখতে এলেম", 356, 9], ["আমার জীবনপাত্র উচ্ছলিয়া", 359, 19], ["না, যেয়ো না, যেয়ো নাকো", 362, 6], ["আকাশ আমায় ভরল আলোয়", 365, 7], ["আনন্দলোকে মঙ্গলালোকে", 368, 4], ["যাবার বেলা শেষ কথাটি যাও বলে", 372, 2], ["ঘাটে বসে আছি আনমনা", 374, 4], ["এলেম নতুন দেশে", 377, 12], ["পূর্বাচলের পানে তাকাই", 380, 15], ["আমার জ্বলে নি আলো অন্ধকারে", 383, 2], ["আমি হৃদয়েতে পথ কেটেছি", 387, 43], ["তপের তাপের বাঁধন কাটুক", 390, 2], ["তিমির-অবগুণ্ঠনে বদন তব ঢাকি", 393, 14], ["বাদল-মেঘে মাদল বাজে", 397, 14], ["ওরা অকারণে চঞ্চল", 400, 5], ["ও জোনাকি, কী সুখে ওই ডানা দুটি", 402, 51], ["যিনি সকল কাজের কাজি", 405, 52], ["আমার আর হবে না দেরি", 407, 42], ["মনে কী দ্বিধা রেখে গেলে চলে", 410, 58], ["সখী, বহে গেল বেলা", 413, 48], ["আমার অন্ধপ্রদীপ শূন্য-পানে চেয়ে আছে", 416, 1], ["ওকে ধরিলে তো ধরা দেবে না", 419, 9], ["জগতে আনন্দযজ্ঞে আমার নিমন্ত্রণ", 422, 37], ["ভালোবেসে, সখী, নিভৃতে যতনে", 424, 56], ["মেঘ বলেছে 'যাব যাব'", 427, 43], ["আমি তোমার সঙ্গে বেঁধেছি আমার প্রাণ", 429, 53], ["কিছু বলব ব'লে এসেছিলেম", 433, 53], ["গোপন কথাটি রবে না গোপনে", 435, 12], ["জাগরণে যায় বিভাবরী", 437, 16], ["যদি জানতেম আমার কিসের ব্যথা", 439, 39], ["শুধু যাওয়া আসা, শুধু স্রোতে ভাসা", 441, 10], ["কেন রে এই দুয়ারটুকু পার হতে সংশয়", 444, 16], ["জয় ক'রে তবু ভয় কেন তোর যায় না", 447, 2], ["তুমি ডাক দিয়েছ কোন্ সকালে", 450, 52], ["চরণ ধরিতে দিয়ো গো আমারে", 453, 40], ["ছিন্ন পাতার সাজাই তরণী", 457, 3], ["তাই তোমার আনন্দ", 459, 37], ["খরবায়ু বয় বেগে", 462, 12], ["কেন চেয়ে আছ, গো মা", 465, 47], ["কুসুমে কুসুমে চরণচিহ্ন", 468, 30], ["কবে আমি বাহির হলেম", 472, 37], ["এখন আর দেরি নয়", 475, 46], ["ক্লান্তি আমার ক্ষমা করো প্রভু", 477, 43], ["জীবন যখন শুকায়ে যায়", 480, 38], ["তরী আমার হঠাৎ ডুবে যায়", 482, 51], ["আছ অন্তরে চিরদিন", 484, 22], ["হৃদয় আমার প্রকাশ হল", 486, 43], ["গহন কুসুমকুঞ্জ-মাঝে", 488, 21], ["ওগো বধূ সুন্দরী", 491, 1], ["তোমায় সাজাব যতনে", 494, 55], ["তুমি খুশী থাকো", 497, 56], ["সমুখে শান্তিপারাবার", 500, 55], ["আপন হতে বাহির হয়ে বাইরে দাঁড়া", 502, 43], ["এতদিন যে বসে ছিলেম", 505, 7], ["এবার, সখী, সোনার মৃগ", 508, 28], ["ডেকো না আমারে, ডেকো না", 511, 61], ["খাঁচার পাখি ছিল সোনার খাঁচাটিতে", 514, 33], ["গানের ঝরনাতলায়", 520, 31], ["তোমার কাছে এ বর মাগি", 523, 44], ["দাঁড়িয়ে আছ তুমি আমার", 525, 40], ["এরা পরকে আপন করে", 527, 28], ["একটি নমস্কারে, প্রভু, একটি নমস্কারে", 529, 38], ["ওগো, তোরা কে যাবি পারে", 532, 32], ["বাংলার মাটি, বাংলার জল", 534, 46], ["নাই রস নাই", 536, 31], ["আজি বাংলাদেশের হৃদয় হতে", 539, 46], ["সুখের মাঝে তোমায় দেখেছি", 545, 44], ["এই উদাসী হাওয়ার পথে পথে", 548, 59], ["ওগো কাঙাল, আমারে কাঙাল করেছ", 550, 35], ["হে নূতন, দেখা দিক আর-বার", 553, 55], ["আজি যত তারা তব আকাশে", 555, 22], ["তুমি সন্ধ্যার মেঘমালা", 558, 10], ["জগৎ জুড়ে উদার সুরে", 563, 37], ["আমার বেলা যে যায়", 565, 33], ["আমার মন কেমন করে", 568, 59], ["নিত্য তোমার যে ফুল ফোটে ফুলবনে", 570, 41], ["বলি গো সজনী, যেয়ো না, যেয়ো না", 574, 0], ["মন মোর মেঘের সঙ্গী", 576, 53], ["সঘন গহন রাত্রি, ঝরিছে শ্রাবণধারা", 579, 58], ["আজি শুভদিনে পিতার ভবনে", 581, 45], ["আমার নাইবা হলো পারে যাওয়া", 583, 10], ["আমি তোমার প্রেমে হব সবার কলঙ্কভাগী", 586, 62], ["একটুকু ছোঁওয়া লাগে", 588, 3], ["ওগো নদী, আপন বেগে", 590, 7], ["তরীতে পা দিই নি আমি", 594, 16], ["তোমারি ঝরনাতলায় নির্জনে", 597, 0], ["দিবসরজনী আমি যেন কার", 600, 48], ["না বুঝে কারে তুমি", 603, 48], ["বাজে করুণ সুরে", 605, 5], ["আমি ভয় করব না ভয়", 607, 46], ["ভেঙেছ দুয়ার, এসেছ জ্যোতির্ময়", 610, 44], ["লহো লহো তুলে লহো", 613, 31], ["হার-মানা হার পরাব তোমার গলে", 616, 39], ["যতবার আলো জ্বালাতে চাই", 621, 38], ["যদি প্রেম দিলে না প্রাণে", 623, 40], ["যে রাতে মোর দুয়ারগুলি", 625, 39], ["প্রাণ চায় চক্ষু না চায়", 628, 33], ["ভালোবাসি, ভালোবাসি", 630, 2], ["বিধির বাঁধন কাটবে তুমি", 632, 46], ["আলোকের এই ঝর্নাধারায়", 635, 16], ["মরণসাগরপারে তোমরা অমর", 639, 3], ["বহে নিরন্তর অনন্ত আনন্দধারা", 641, 22], ["বঁধু, মিছে রাগ কোরোনা", 643, 32], ["ফুল বলে, ধন্য আমি", 645, 1], ["পুরানো সেই দিনের কথা", 647, 32], ["তোমার অসীমে প্রাণমন লয়ে", 649, 4], ["তোমার পূজার ছলে তোমায়", 652, 41], ["দিনের বেলায় বাঁশি তোমার", 654, 56], ["মধ্যদিনে যবে গান", 656, 2], ["যদি বারণ কর তবে", 658, 10], ["সখী, ভাবনা কাহারে বলে", 659, 20], ["আজ খেলাভাঙার খেলা", 663, 6], ["তোমায় নতুন করে পাবো ব'লে", 665, 7], ["হিমের রাতে ওই গগনের", 668, 2], ["ওরে ভাই, ফাগুন লেগেছে", 672, 7], ["জীবনে যত পূজা হল না সারা", 675, 38], ["তুমি কেমন করে গান করো", 678, 38], ["তোমার গীতি জাগালো স্মৃতি", 681, 1], ["তুমি রবে নীরবে", 683, 10], ["কত অজানারে জানাইলে তুমি", 685, 26], ["যখন পড়বে না মোর", 687, 16], ["ওরে গৃহবাসী, খোল্ দ্বার খোল্", 694, 0], ["রিম্ ঝিম্ ঘন ঘন রে", 696, 11]];
+const SWARA_RAW = [["দূরদেশী সেই রাখাল ছেলে", "খণ্ড ১", 7, 8, 0], ["বাজো রে বাঁশরি, বাজো", "খণ্ড ১", 10, 11, 0], ["আঁধার রাতে একলা পাগল যায় কেঁদে", "খণ্ড ১", 12, 13, 0], ["সে আমার গোপন কথা", "খণ্ড ১", 15, 16, 0], ["না ব'লে যায় পাছে সে", "খণ্ড ১", 18, 19, 0], ["জয়যাত্রায় যাও গো", "খণ্ড ১", 21, 22, 0], ["যৌবনসরসীনীরে মিলনশতদল", "খণ্ড ১", 24, 25, 0], ["বেদনায় ভরে গিয়েছে পেয়ালা", "খণ্ড ১", 26, 27, 0], ["নিশীথে কী কয়ে গেল মনে", "খণ্ড ১", 29, 30, 0], ["তুমি কি এসেছ মোর দ্বারে", "খণ্ড ১", 31, 32, 0], ["মোর স্বপন-তরীর কে তুই নেয়ে", "খণ্ড ১", 34, 35, 0], ["ও চাঁদ, চোখের জলের লাগল জোয়ার", "খণ্ড ১", 36, 37, 0], ["কেন পান্থ এ চঞ্চলতা", "খণ্ড ১", 39, 40, 0], ["যাত্রাবেলায় রুদ্র রবে", "খণ্ড ১", 42, 43, 0], ["রাঙিয়ে দিয়ে যাও গো এবার", "খণ্ড ১", 43, 44, 0], ["চাঁদের হাসির বাঁধ ভেঙেছে", "খণ্ড ১", 47, 48, 0], ["ডাকিল মোরে জাগার সাথি", "খণ্ড ১", 50, 51, 0], ["লুকালে ব'লেই খুঁজে বাহির করা", "খণ্ড ১", 52, 53, 0], ["আমার অন্ধপ্রদীপ শূন্য-পানে", "খণ্ড ১", 54, 55, 0], ["মন রে ওরে মন", "খণ্ড ১", 57, 58, 0], ["পরবাসী, চলে এসো ঘরে", "খণ্ড ১", 60, 61, 0], ["কী পাই নি তারি হিসাব মিলাতে", "খণ্ড ১", 62, 63, 0], ["আধেক ঘুমে নয়ন চুমে", "খণ্ড ১", 65, 66, 0], ["এ পথে আমি যে গেছি বার বার", "খণ্ড ১", 68, 69, 0], ["আপনি আমার কোনখানে", "খণ্ড ১", 71, 72, 0], ["কোথায় ফিরিস পরম শেষের অন্বেষণে", "খণ্ড ১", 73, 74, 0], ["হিংসায় উন্মত্ত পৃথ্বী", "খণ্ড ১", 76, 77, 0], ["ওকে বাঁধিবি কে রে", "খণ্ড ১", 81, 82, 0], ["তোমার গীতি জাগালো স্মৃতি", "খণ্ড ১", 84, 85, 0], ["সে দিন দুজনে দুলেছিনু বনে", "খণ্ড ১", 86, 87, 0], ["তোমার আমার এই বিরহের অন্তরালে", "খণ্ড ১", 89, 90, 0], ["দিন যদি হল অবসান", "খণ্ড ১", 92, 93, 0], ["কাহার গলায় পরাবি গানের", "খণ্ড ১", 95, 96, 0], ["আহ্বান আসিল মহোৎসবে", "খণ্ড ১", 98, 99, 0], ["কোন্ পুরাতন প্রাণের টানে", "খণ্ড ১", 101, 102, 0], ["ওগো বধূ সুন্দরী", "খণ্ড ১", 104, 103, 0], ["আজ শ্রাবণের আমন্ত্রণে", "খণ্ড ১", 107, 106, 0], ["চেনা ফুলের গন্ধস্রোতে", "খণ্ড ১", 109, 108, 0], ["আমার ভুবন তো আজ হল কাঙাল", "খণ্ড ১", 112, 111, 0], ["এসো এসো প্রাণের উৎসবে", "খণ্ড ১", 116, 115, 0], ["মিলনরাতি পোহালো", "খণ্ড ১", 119, 118, 0], ["স্বপনে দোঁহে ছিনু কী মোহে", "খণ্ড ১", 122, 121, 0], ["ফুল বলে, ধন্য আমি", "খণ্ড ১", 125, 124, 0], ["ডাকব না ডাকব না", "খণ্ড ১", 127, 126, 0], ["হৃদয়ে মন্দ্রিল ডমরু গুরু গুরু", "খণ্ড ১", 130, 129, 0], ["হে নবীনা", "খণ্ড ১", 132, 131, 0], ["আমার মন বলে, 'চাই, চাই, চাই গো'", "খণ্ড ১", 135, 134, 0], ["কোন্ গহন অরণ্যে তারে এলেম হারায়ে", "খণ্ড ১", 138, 137, 0], ["কাছে থেকে দূর রচিল", "খণ্ড ১", 142, 141, 0], ["মম মন-উপবনে চলে অভিসারে", "খণ্ড ১", 145, 144, 0], ["অনেক দিনের শূন্যতা মোর", "খণ্ড ১", 147, 146, 148], ["জ্বলে নি আলো অন্ধকারে", "খণ্ড ২", 1, 160, 0], ["ও আমার ধ্যানেরি ধন", "খণ্ড ২", 5, 163, 0], ["আমায় থাকতে দে-না আপন মনে", "খণ্ড ২", 8, 165, 0], ["মরণের মুখে রেখে দূরে যাও দূরে", "খণ্ড ২", 11, 168, 0], ["আমায় মুক্তি যদি দাও বাঁধন খুলে", "খণ্ড ২", 14, 171, 0], ["কোন্ ভীরুকে ভয় দেখাবি", "খণ্ড ২", 16, 173, 0], ["যদি হল যাবার ক্ষণ", "খণ্ড ২", 19, 176, 0], ["কেন আমায় পাগল করে যাস", "খণ্ড ২", 22, 179, 0], ["যেতে যদি হয় হবে", "খণ্ড ২", 25, 182, 0], ["কে বলে 'যাও যাও'", "খণ্ড ২", 28, 185, 0], ["মাটির বুকের মাঝে বন্দী যে জল", "খণ্ড ২", 31, 188, 0], ["তুমি মোর পাও নাই পরিচয়", "খণ্ড ২", 34, 191, 0], ["ওই মরণের সাগরপারে", "খণ্ড ২", 37, 194, 0], ["ওরে বকুল, পারুল ওরে", "খণ্ড ২", 41, 198, 0], ["রুদ্রবেশে কেমন খেলা", "খণ্ড ২", 49, 206, 0], ["এবার উজাড় করে লও হে আমার", "খণ্ড ২", 51, 208, 0], ["বাঁধন ছেঁড়ার সাধন হবে", "খণ্ড ২", 54, 211, 0], ["পথে যেতে ডেকেছিলে মোরে", "খণ্ড ২", 57, 214, 0], ["আমায় ক্ষমো হে ক্ষমো", "খণ্ড ২", 59, 216, 0], ["ভালোবাসি ভালোবাসি", "খণ্ড ২", 64, 221, 0], ["নৃত্যের তালে তালে হে নটরাজ", "খণ্ড ২", 67, 224, 0], ["এসো হে বৈশাখ, এসো এসো", "খণ্ড ২", 78, 235, 0], ["মধ্যদিনে যবে গান বন্ধ করে পাখি", "খণ্ড ২", 81, 238, 0], ["তপের তাপের বাঁধন কাটুক", "খণ্ড ২", 84, 241, 243], ["ওই কি এলে আকাশপারে", "খণ্ড ২", "৮৬ক", 244, 245], ["গগনে গগনে আপনার মনে", "খণ্ড ২", 87, 246, 0], ["শ্রাবণ, তুমি বাতাসে কার আভাস পেলে", "খণ্ড ২", 91, 250, 0], ["আলোর অমল কমলখানি কে ফোটালে", "খণ্ড ২", 95, 254, 0], ["সেই তো তোমার পথের বঁধু", "খণ্ড ২", 99, 258, 0], ["চরণরেখা তব যে পথে দিলে লেখি", "খণ্ড ২", 101, 260, 0], ["হায় হেমন্তলক্ষ্মী", "খণ্ড ২", 104, 263, 0], ["হিমের রাতে ওই গগনের দীপগুলিরে", "খণ্ড ২", 108, 267, 0], ["শীতের বনে কোন্ সে কঠিন আসবে বলে", "খণ্ড ২", 112, 271, 0], ["হিমগিরি ফেলে নীচে নেমে এলে", "খণ্ড ২", 115, 274, 0], ["তোমার আসন পাতব কোথায় হে অতিথি", "খণ্ড ২", 119, 278, 0], ["জানি তুমি ফিরে আসিবে আবার জানি", "খণ্ড ২", 122, 281, 0], ["মনে রবে কি না রবে আমারে", "খণ্ড ২", 125, 284, 0], ["হায় রে, ওরে যায় না কি জানা", "খণ্ড ২", 128, 287, 0], ["যাবার বেলা শেষ কথাটি যাও বলে", "খণ্ড ২", 131, 290, 0], ["কাছে যবে ছিল পাশে হল না যাওয়া", "খণ্ড ২", 133, 292, 0], ["এবার মিলন-হাওয়ায় হাওয়ায়", "খণ্ড ২", 136, 295, 0], ["মুখপানে চেয়ে দেখি ভয় হয় মনে", "খণ্ড ২", 139, 298, 0], ["জয় করে তবু ভয় কেন তোর যায় না", "খণ্ড ২", 141, 300, 0], ["তুমি হঠাৎ হাওয়ায় ভেসে আসা ধন", "খণ্ড ২", 144, 303, 0], ["কাঁদালে তুমি মোরে ভালোবাসারি ঘায়ে", "খণ্ড ২", 146, 305, 0], ["আমার রাত পোহালো শারদ প্রাতে", "খণ্ড ২", 149, 308, 0], ["কার বাঁশি নিশিভোরে বাজিল মোর প্রাণে", "খণ্ড ২", 152, 311, 0], ["কোথা যে উধাও হল", "খণ্ড ২", 154, 313, 0], ["বন্ধু, রহো রহো সাথে", "খণ্ড ২", 156, 315, 0], ["অশ্রুভরা বেদনা দিকে দিকে জাগে", "খণ্ড ২", 160, 319, 0], ["এসো শরতের অমলমহিমা", "খণ্ড ২", 162, 321, 0], ["সখী, আঁধারে একেলা ঘরে মন মানে না", "খণ্ড ২", 164, 323, 324], ["আমার ঢালা গানের ধারা", "খণ্ড ৩", 7, 332, 0], ["এবার দুঃখ আমার অসীম পাথার", "খণ্ড ৩", 11, 336, 0], ["আমার আঁধার ভালো", "খণ্ড ৩", 14, 339, 0], ["হার মানালে গো", "খণ্ড ৩", 17, 342, 0], ["শিউলি ফুল, শিউলি ফুল", "খণ্ড ৩", 20, 345, 0], ["রঙ লাগালে বনে বনে", "খণ্ড ৩", 22, 347, 0], ["ওরে প্রজাপতি, মায়া দিয়ে", "খণ্ড ৩", 25, 350, 0], ["আমার নয়ন তোমার নয়নতলে", "খণ্ড ৩", 27, 352, 0], ["তুমি বাহির থেকে দিলে বিষম তাড়া", "খণ্ড ৩", 30, 355, 0], ["একটুকু ছোঁওয়া লাগে", "খণ্ড ৩", 33, 358, 0], ["নীলাঞ্জনছায়া", "খণ্ড ৩", 35, 360, 0], ["আজি সাঁঝের যমুনায় গো", "খণ্ড ৩", 37, 362, 0], ["সকাল বেলার কুঁড়ি আমার", "খণ্ড ৩", 40, 365, 0], ["সে যে মনের মানুষ, কেন তারে", "খণ্ড ৩", 44, 369, 0], ["তোমার বীণা আমার মনোমাঝে", "খণ্ড ৩", 47, 372, 0], ["চপল তব নবীন আঁখি দুটি", "খণ্ড ৩", 51, 376, 0], ["নূপুর বেজে যায়", "খণ্ড ৩", 54, 379, 0], ["লিখন তোমার ধুলায় হয়েছে ধূলি", "খণ্ড ৩", 56, 381, 0], ["কেন রে এতই যাবার ত্বরা", "খণ্ড ৩", 59, 384, 0], ["সেই ভালো সেই ভালো", "খণ্ড ৩", 62, 387, 0], ["দে পড়ে দে আমায় তোরা", "খণ্ড ৩", 65, 390, 0], ["আমার প্রাণে গভীর গোপন", "খণ্ড ৩", 68, 393, 0], ["আপনারে দিয়ে রচিলি রে কি এ", "খণ্ড ৩", 71, 396, 0], ["মরণ-সাগর-পারে তোমরা অমর", "খণ্ড ৩", 75, 400, 0], ["তপস্বিনী হে ধরণী", "খণ্ড ৩", 77, 402, 0], ["সে কোন্ পাগল", "খণ্ড ৩", 81, 406, 0], ["ছুটির বাঁশী বাজল যে ওই", "খণ্ড ৩", 84, 409, 0], ["নাই নাই ভয় হবে হবে জয়", "খণ্ড ৩", 87, 412, 0], ["সকাল বেলার আলোয় বাজে", "খণ্ড ৩", 90, 415, 0], ["মধুর, তোমার শেষ যে না পাই", "খণ্ড ৩", 93, 418, 0], ["তুমি উষার সোনার বিন্দু", "খণ্ড ৩", 96, 421, 0], ["অরূপ, তোমার বাণী", "খণ্ড ৩", 99, 424, 0], ["বাঁশি আমি বাজাই নি কি", "খণ্ড ৩", 102, 427, 0], ["ক্ষত যত ক্ষতি যত", "খণ্ড ৩", 105, 430, 0], ["ছিন্ন পাতার সাজাই তরণী", "খণ্ড ৩", 107, 432, 0], ["খরবায়ু বয় বেগে", "খণ্ড ৩", 109, 434, 0], ["তুমি আমায় ডেকেছিলে", "খণ্ড ৩", 112, 437, 0], ["আরও একটু বসো", "খণ্ড ৩", 115, 440, 0], ["জানি তোমার প্রেমে", "খণ্ড ৩", 118, 443, 0], ["পথে চলে যেতে যেতে", "খণ্ড ৩", 121, 446, 0], ["দিনশেষে বসন্ত যা প্রাণে গেল বলে", "খণ্ড ৩", 124, 449, 0], ["দিয়ে গেনু বসন্তের এই গানখানি", "খণ্ড ৩", 126, 451, 0], ["আয় আমাদের অঙ্গনে", "খণ্ড ৩", 128, 453, 0], ["ওরে ঝড়, নেবে আয়", "খণ্ড ৩", 130, 455, 0], ["নীল অঞ্জনঘন পুঞ্জ ছায়ায় সম্বৃত অম্বর", "খণ্ড ৩", 134, 459, 0], ["দেখা না-দেখায় মেশা", "খণ্ড ৩", 138, 463, 0], ["দূর রজনীর স্বপন লাগে", "খণ্ড ৩", 141, 466, 0], ["সুনীল সাগরের শ্যামল কিনারে", "খণ্ড ৩", 144, 469, 0], ["আন্‌মনা আন্‌মনা", "খণ্ড ৩", 149, 474, 476], ["নীলাঞ্জনছায়া (সুরান্তর)", "খণ্ড ৩", 153, 478, 480], ["তোমার পতাকা যারে দাও", "খণ্ড ৪", 1, 494, 0], ["ঘাটে বসে আছি আনমনা", "খণ্ড ৪", 6, 499, 0], ["সংসারে তুমি রাখিলে মোরে যে ঘরে", "খণ্ড ৪", 10, 503, 0], ["অল্প লইয়া থাকি, তাই", "খণ্ড ৪", 14, 507, 0], ["শান্তি করো বরিষন নীরব ধারে", "খণ্ড ৪", 17, 510, 0], ["এ ভারতে রাখো নিত্য প্রভু", "খণ্ড ৪", 19, 512, 0], ["দুয়ারে দাও মোরে রাখিয়া", "খণ্ড ৪", 22, 515, 0], ["মন্দিরে মম কে আসিলে হে", "খণ্ড ৪", 25, 518, 0], ["বাজাও তুমি কবি, তোমার সংগীত সুমধুর", "খণ্ড ৪", 27, 520, 0], ["শূন্য হাতে ফিরি হে নাথ পথে পথে", "খণ্ড ৪", 29, 522, 0], ["মহানন্দে হেরো গো সবে", "খণ্ড ৪", 30, 523, 0], ["নিবিড় ঘন আঁধারে জ্বলিছে ধ্রুবতারা", "খণ্ড ৪", 32, 525, 0], ["আমারে করো জীবনদান", "খণ্ড ৪", 34, 527, 0], ["তোমার অসীমে প্রাণমন লয়ে", "খণ্ড ৪", 37, 530, 0], ["গভীর রজনী নামিল হৃদয়ে", "খণ্ড ৪", 39, 532, 0], ["শান্ত হ রে মম চিত্ত নিরাকুল", "খণ্ড ৪", 42, 535, 0], ["সফল করো হে প্রভু, আজি সভা", "খণ্ড ৪", 44, 537, 0], ["ডাকো মোরে আজি এ নিশীথে", "খণ্ড ৪", 46, 539, 0], ["তুমি বন্ধু, তুমি নাথ", "খণ্ড ৪", 47, 540, 0], ["মহাবিশ্বে মহাকাশে মহাকাল-মাঝে", "খণ্ড ৪", 48, 541, 0], ["শ্রান্ত কেন ওহে পান্থ", "খণ্ড ৪", 50, 543, 0], ["তোমার কথা হেথা কেহ তো বলে না", "খণ্ড ৪", 51, 544, 0], ["যাদের চাহিয়া তোমারে ভুলেছি", "খণ্ড ৪", 54, 547, 0], ["হে সখা, মম হৃদয়ে রহো", "খণ্ড ৪", 56, 549, 0], ["তোমারি সেবক করো হে", "খণ্ড ৪", 58, 551, 0], ["মধুররূপে বিরাজো হে বিশ্বরাজ", "খণ্ড ৪", 61, 554, 0], ["তোমারি গেহে পালিছ স্নেহে", "খণ্ড ৪", 62, 555, 0], ["নূতন প্রাণ দাও, প্রাণসখা", "খণ্ড ৪", 64, 557, 0], ["কেমনে ফিরিয়া যাও", "খণ্ড ৪", 65, 558, 0], ["জানি হে যবে প্রভাত হবে", "খণ্ড ৪", 68, 561, 0], ["সদা থাকো আনন্দে", "খণ্ড ৪", 72, 565, 0], ["অনেক দিয়েছ নাথ", "খণ্ড ৪", 74, 567, 0], ["দুখের কথা তোমায় বলিব না", "খণ্ড ৪", 76, 569, 0], ["তোমারি রাগিণী জীবনকুঞ্জে", "খণ্ড ৪", 80, 573, 0], ["হৃদয়শশী হৃদিগগনে উদিল মঙ্গল লগনে", "খণ্ড ৪", 82, 575, 0], ["আনন্দ রয়েছে জাগি ভুবনে তোমার", "খণ্ড ৪", 84, 577, 0], ["তুমি ধন্য ধন্য হে, ধন্য তব প্রেম", "খণ্ড ৪", 87, 580, 0], ["ভক্তহৃদি-বিকাশ প্রাণবিমোহন", "খণ্ড ৪", 90, 583, 0], ["তোমায় যতনে রাখিব হে", "খণ্ড ৪", 93, 586, 0], ["সুধাসাগরতীরে হে এসেছে নরনারী", "খণ্ড ৪", 95, 588, 0], ["কী গাব আমি, কী শুনাব", "খণ্ড ৪", 98, 591, 0], ["আজি মম মন চাহে জীবনবন্ধুরে", "খণ্ড ৪", 100, 593, 0], ["এ কী করুণা, করুণাময়", "খণ্ড ৪", 102, 595, 0], ["চিরসখা, ছেড়ো না মোরে ছেড়ো না", "খণ্ড ৪", 105, 598, 0], ["ওহে জীবনবল্লভ", "খণ্ড ৪", 108, 601, 0], ["আনন্দলোকে মঙ্গলালোকে", "খণ্ড ৪", 116, 609, 0], ["শুভ্র আসনে বিরাজো অরুণছটা-মাঝে", "খণ্ড ৪", 120, 613, 0], ["তুমি আপনি জাগাও মোরে", "খণ্ড ৪", 121, 614, 0], ["গাও বীণা, বীণা গাও রে", "খণ্ড ৪", 122, 615, 0], ["শুনেছে তোমার নাম অনাথ আতুর জন", "খণ্ড ৪", 124, 617, 618], ["গানের ভেলায় বেলা-অবেলায়", "খণ্ড ৫", 7, 628, 0], ["জয় জয় পরমা নিষ্কৃতি", "খণ্ড ৫", 10, 631, 0], ["আর রেখো না আঁধারে আমায়", "খণ্ড ৫", 12, 633, 0], ["হে মহাজীবন", "খণ্ড ৫", 17, 638, 0], ["নমো নমো, হে বৈরাগী", "খণ্ড ৫", 19, 640, 0], ["নমো, নমো, নমো করুণাঘন", "খণ্ড ৫", 20, 641, 0], ["নির্মল কান্ত, নমো হে নমো", "খণ্ড ৫", 21, 642, 0], ["নমো নমো নমো। তুমি ক্ষুধার্তজন-শরণ্য", "খণ্ড ৫", 22, 643, 0], ["নমো নমো, নমো নমো। নির্দয় অতি", "খণ্ড ৫", 23, 644, 0], ["নমো নমো, নমো নমো, তুমি সুন্দরতম", "খণ্ড ৫", 24, 645, 0], ["নাই ভয়, নাই ভয় নাই রে", "খণ্ড ৫", 25, 646, 0], ["আমার পথে পথে পাথর ছড়ানো", "খণ্ড ৫", 26, 647, 0], ["ওগো তোমরা সবাই ভালো", "খণ্ড ৫", 28, 649, 0], ["বাসন্তী, হে ভুবনমোহিনী", "খণ্ড ৫", 32, 653, 0], ["সুরের গুরু, দাও গো সুরের দীক্ষা", "খণ্ড ৫", 35, 656, 0], ["তুমি সুন্দর, যৌবনঘন", "খণ্ড ৫", 38, 659, 0], ["আন্ গো তোরা কার কী আছে", "খণ্ড ৫", 39, 660, 0], ["ফাগুন, হাওয়ায় হাওয়ায় করেছি যে দান", "খণ্ড ৫", 42, 663, 0], ["গানের ডালি ভরে দে গো", "খণ্ড ৫", 45, 666, 0], ["নিবিড় অমা-তিমির হতে", "খণ্ড ৫", 47, 668, 0], ["ওরে গৃহবাসী, খোল্ দ্বার খোল্", "খণ্ড ৫", 50, 671, 0], ["হে মাধবী, দ্বিধা কেন", "খণ্ড ৫", 52, 673, 0], ["ওরা অকারণে চঞ্চল", "খণ্ড ৫", 56, 677, 0], ["মোর পথিকেরে বুঝি এনেছ এবার", "খণ্ড ৫", 58, 679, 0], ["ফাগুনের নবীন আনন্দে", "খণ্ড ৫", 61, 682, 0], ["বেদনা কী ভাষায় রে", "খণ্ড ৫", 63, 684, 0], ["চলে যায় মরি হায় বসন্তের দিন", "খণ্ড ৫", 65, 686, 0], ["বসন্তে বসন্তে তোমার কবিরে দাও ডাক", "খণ্ড ৫", 68, 689, 0], ["আমার মল্লিকাবনে যখন", "খণ্ড ৫", 73, 694, 0], ["ঝরা পাতা গো", "খণ্ড ৫", 76, 697, 0], ["কখন দিলে পরায়ে", "খণ্ড ৫", 79, 700, 0], ["ক্লান্ত যখন আম্রকলির কাল", "খণ্ড ৫", 82, 703, 0], ["তুমি কিছু দিয়ে যাও", "খণ্ড ৫", 84, 705, 0], ["বাজে করুণ সুরে", "খণ্ড ৫", 86, 707, 0], ["দোলে প্রেমের দোলন-চাঁপা", "খণ্ড ৫", 88, 709, 0], ["জানি তোমার অজানা নাহি গো", "খণ্ড ৫", 91, 712, 0], ["আমার লতার প্রথম মুকুল", "খণ্ড ৫", 94, 715, 0], ["কাঁদার সময় অল্প", "খণ্ড ৫", 97, 718, 0], ["অনেক কথা যাও যে ব'লে", "খণ্ড ৫", 100, 721, 0], ["এবার এল সময় রে তোর", "খণ্ড ৫", 103, 724, 0], ["শেষ বেলাকার শেষের গানে", "খণ্ড ৫", 107, 728, 0], ["দিন পরে যায় দিন", "খণ্ড ৫", 109, 730, 0], ["হে চিরনূতন, আজি এ দিনের", "খণ্ড ৫", 112, 733, 0], ["বিরস দিন, বিরল কাজ", "খণ্ড ৫", 114, 735, 0], ["কার চোখের চাওয়ার হাওয়ায়", "খণ্ড ৫", 117, 738, 0], ["রয় যে কাঙাল শূন্যহাতে", "খণ্ড ৫", 120, 741, 0], ["তোর ভিতরে জাগিয়া কে যে", "খণ্ড ৫", 123, 744, 0], ["আমার মুক্তি আলোয় আলোয়", "খণ্ড ৫", 126, 747, 0], ["চাহিয়া দেখো রসের স্রোতে", "খণ্ড ৫", 128, 749, 0], ["গানে গানে তব বন্ধন যাক টুটে", "খণ্ড ৫", 131, 752, 0], ["ওরা অকারণে চঞ্চল (পাঠান্তর)", "খণ্ড ৫", 133, 754, 754]];
+
+function srestoMap(printed){
+  for(const p of BOOKS.sresto.parts){
+    if(printed >= p.pStart && printed <= p.pEnd) return { pdf: printed + p.offset, part: p.label, partEndPdf: p.endPdf };
+  }
+  return { pdf: Math.min(784, printed + 86), part: "খণ্ড ৬", partEndPdf: 782 };
+}
+
+/* =====================================================================
+   2. STATE, STORAGE & INDEXEDDB (WITH STRICT ERROR REPORTING)
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const LS_KEY = "rabindra_swarabitan_pro_v5";
+const OLD_LS_KEY = "rabindra_swarabitan_pro_v3";
+
+// Migrate v3 state seamlessly if present
+let state = (() => {
+  try{
+    const cur = localStorage.getItem(LS_KEY);
+    if(cur) return JSON.parse(cur);
+    const old = localStorage.getItem(OLD_LS_KEY);
+    if(old) return JSON.parse(old);
+  }catch(e){}
+  return {};
+})();
+
+let customSongs = state.custom || [];
+let favs = state.favs || [];
+let marks = state.marks || [];
+let recent = state.recent || [];
+let songNotes = state.notes || {};
+let songOverrides = state.overrides || {}; // { [id]: { pdf?, endPdf?, status? } }
+
+let pdfDocs = { sresto: null, swara: null, extra: null };
+let pdfSavedInDb = { sresto: false, swara: false, extra: false };
+let activeBook = "sresto";
+let currentPage = 27;
+let currentSong = null;
+let zoomScale = -1;
+let spreadMode = false;
+let renderTasks = [];
+let activeAlpha = "";
+
+// Selection mode state
+let selectMode = false;
+let selectedIds = new Set();
+let bookExportTargetSongs = [];
+
+// A4 Studio state (supports 1-page compact OR multi-page readable)
+let a4SourceMode = "pdf";
+let a4ActiveSong = null;
+let a4Sheets = []; // [{ canvas, orientation, width, height }]
+let a4SheetIdx = 0;
+
+// Add / Bulk modal state
+let addMode = "images";
+let editingCustomId = null;
+let pendingImages = [];
+let validatedBulkRows = null;
+
+function saveState(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      favs, marks, recent, custom: customSongs, notes: songNotes, overrides: songOverrides
+    }));
+  }catch(err){
+    showStorageAlert("লোকাল স্টোরেজে সংরক্ষণ ব্যর্থ হয়েছে", "আপনার ব্রাউজারের localStorage পূর্ণ বা সীমাবদ্ধ (" + err.message + ")। অনুগ্রহ করে JSON ব্যাকআপ ডাউনলোড করে রাখুন।");
+  }
+  updateCounters();
+}
+
+function showStorageAlert(title, body, isWarn = false){
+  const el = $("storageAlertBanner");
+  el.className = "alert-banner " + (isWarn ? "alert-warn" : "alert-danger");
+  $("storageAlertTitle").textContent = title;
+  $("storageAlertBody").textContent = body;
+}
+
+const BN_D = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
+const EN2BN = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+function normBn(s){
+  return String(s || "").normalize("NFC")
+    .replace(/[০-৯]/g, c => BN_D[c])
+    .replace(/য়/g,"য").replace(/ড়/g,"ড").replace(/ঢ়/g,"ঢ")
+    .replace(/['’‘,।.\-—?!()]/g," ").replace(/\s+/g," ").trim().toLowerCase();
+}
+function esc(s){
+  return String(s || "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function buildAllSongs(){
+  const list = [];
+  const srestoMapped = SRESTO_RAW.map((r, i) => {
+    const m = srestoMap(r[1]);
+    return {
+      id: "sr_" + i, type: "pdf", book: "sresto", title: r[0], printed: r[1],
+      pdf: m.pdf, endPdf: m.partEndPdf, part: m.part, vbVol: r[2] || 0,
+      status: "verified", custom: false
+    };
+  });
+  for(let i = 0; i < srestoMapped.length; i++){
+    const cur = srestoMapped[i], nxt = srestoMapped[i+1];
+    if(nxt && nxt.part === cur.part) cur.endPdf = Math.max(cur.pdf, nxt.pdf - 1);
+    list.push(cur);
+  }
+
+  const SWARA_VOL_META = {
+    "খণ্ড ১": { end: 148, v: 1 },
+    "খণ্ড ২": { end: 324, v: 2 },
+    "খণ্ড ৩": { end: 480, v: 3 },
+    "খণ্ড ৪": { end: 618, v: 4 },
+    "খণ্ড ৫": { end: 754, v: 5 }
+  };
+  const swaraMapped = SWARA_RAW.map((r, i) => {
+    const vm = SWARA_VOL_META[r[1]] || { end: 754, v: 0 };
+    return {
+      id: "sw_" + i, type: "pdf", book: "swara", title: r[0], printed: r[2],
+      pdf: r[3], endPdf: r[4] || vm.end, explicitEnd: r[4] || 0,
+      part: r[1], vbVol: vm.v, status: "verified", custom: false
+    };
+  });
+  for(let i = 0; i < swaraMapped.length; i++){
+    const cur = swaraMapped[i], nxt = swaraMapped[i+1];
+    if(!cur.explicitEnd && nxt && nxt.part === cur.part){
+      cur.endPdf = Math.max(cur.pdf, nxt.pdf - 1);
+    }
+    list.push(cur);
+  }
+
+  customSongs.forEach(c => list.push({ status: c.status || "verified", ...c, custom: true }));
+
+  // Apply user overrides (start/end pages & verification status)
+  list.forEach(s => {
+    const ov = songOverrides[s.id];
+    if(ov){
+      if(ov.pdf) s.pdf = ov.pdf;
+      if(ov.endPdf) s.endPdf = ov.endPdf;
+      if(ov.status) s.status = ov.status;
+    }
+  });
+
+  // Detect shared titles across both books
+  const titleBooks = new Map();
+  list.forEach(s => {
+    const k = normBn(s.title);
+    if(!titleBooks.has(k)) titleBooks.set(k, new Set());
+    titleBooks.get(k).add(s.book || s.type);
+  });
+  list.forEach(s => {
+    const set = titleBooks.get(normBn(s.title));
+    s.sharedBoth = !!(set && set.has("sresto") && set.has("swara"));
+  });
+
+  return list;
+}
+let ALL_SONGS = buildAllSongs();
+
+/* IndexedDB */
+const DB_NAME = "RabindraSwarabitanProDB_v3"; // keep same DB name so v4 users keep their cached PDFs & images!
+function openDb(){
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if(!db.objectStoreNames.contains("pdfs")) db.createObjectStore("pdfs");
+      if(!db.objectStoreNames.contains("songImages")) db.createObjectStore("songImages");
+    };
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function idbPut(store, key, val){
+  const db = await openDb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).put(val, key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error || new Error("IndexedDB write error"));
+    tx.onabort = () => rej(tx.error || new Error("IndexedDB transaction aborted (QuotaExceeded)"));
+  });
+}
+async function idbGet(store, key){
+  const db = await openDb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, "readonly");
+    const req = tx.objectStore(store).get(key);
+    req.onsuccess = () => res(req.result || null);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function idbDel(store, key){
+  const db = await openDb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).delete(key);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+async function idbClear(store){
+  const db = await openDb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, "readwrite");
+    tx.objectStore(store).clear();
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+/* =====================================================================
+   3. PERSISTENT STORAGE, QUOTA & VERIFIED OFFLINE STATUS (Issues 2 & 4)
+   ===================================================================== */
+async function requestPersistentStorage(silent = true){
+  if(!navigator.storage || !navigator.storage.persist) return false;
+  try{
+    const already = await navigator.storage.persisted();
+    if(already) return true;
+    const granted = await navigator.storage.persist();
+    if(!silent && !granted){
+      showStorageAlert("স্থায়ী স্টোরেজ অনুমোদিত হয়নি", "ব্রাউজার এই সাইটের জন্য Persistent Storage অনুমোদন দেয়নি। অ্যাপ ইনস্টল করলে বা বেশি ব্যবহার করলে ব্রাউজার অনুমোদন দেয়। মূল PDF ও JSON ব্যাকআপ নিরাপদে রাখুন।", true);
+    }
+    return granted;
+  }catch(e){ return false; }
+}
+
+async function refreshStorageInfo(){
+  // Quota
+  if(navigator.storage && navigator.storage.estimate){
+    try{
+      const est = await navigator.storage.estimate();
+      const usedMB = ((est.usage || 0) / 1048576).toFixed(1);
+      const quotaMB = ((est.quota || 0) / 1048576).toFixed(0);
+      const pct = est.quota ? Math.min(100, Math.round((est.usage / est.quota) * 100)) : 0;
+      $("quotaText").innerHTML = `ব্যবহৃত: <b>${EN2BN(usedMB)} MB</b> / উপলব্ধ কোটা: <b>${EN2BN(quotaMB)} MB</b> (${EN2BN(pct)}%)`;
+      $("storageFill").style.width = pct + "%";
+    }catch(e){
+      $("quotaText").textContent = "এই ব্রাউজারে স্টোরেজ কোটা তথ্য পাওয়া যায়নি।";
+    }
+  } else {
+    $("quotaText").textContent = "StorageManager API এই ব্রাউজারে সমর্থিত নয়।";
+  }
+
+  // Persistence
+  if(navigator.storage && navigator.storage.persisted){
+    try{
+      const p = await navigator.storage.persisted();
+      $("persistText").innerHTML = p
+        ? `<span style="color:var(--ok);font-weight:700">✓ স্থায়ী স্টোরেজ (Persistent Storage) অনুমোদিত আছে।</span>`
+        : `<span style="color:var(--warn);font-weight:700">⚠ অস্থায়ী ব্রাউজার স্টোরেজ — জায়গা কম হলে ব্রাউজার ক্যাশ মুছে ফেলতে পারে।</span>`;
+      $("reqPersistBtn").hidden = p;
+    }catch(e){}
+  } else {
+    $("persistText").textContent = "স্থায়ী স্টোরেজ API উপলব্ধ নয়।";
+    $("reqPersistBtn").hidden = true;
+  }
+
+  // PDF Vault List (Re-export / Replace)
+  const rows = [];
+  for(const key of ["sresto", "swara", "extra"]){
+    const loaded = !!pdfDocs[key];
+    const inDb = !!pdfSavedInDb[key];
+    const statusStr = loaded
+      ? (inDb ? `<span style="color:var(--ok)">✓ লোড ও IndexedDB-তে সেভ (${EN2BN(BOOKS[key].pages)} পৃ.)</span>`
+              : `<span style="color:var(--warn)">⚠ শুধু এই সেশনে লোড (DB-তে সেভ নেই)</span>`)
+      : `<span style="color:var(--muted)">সংযুক্ত নয়</span>`;
+    rows.push(`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 9px;background:#fff;border:1px solid var(--line);border-radius:8px">
+      <div><b>${BOOKS[key].name}</b><div style="font-size:11.5px">${statusStr}</div></div>
+      <div class="reader-group">
+        <button class="secondary" data-vault-pick="${key}" style="font-size:11.5px;padding:5px 8px">${loaded?"পরিবর্তন":"লোড করুন"}</button>
+        ${inDb ? `<button class="gold-btn" data-vault-exp="${key}" style="font-size:11.5px;padding:5px 8px">⬇ PDF ব্যাকআপ</button>` : ""}
+      </div>
+    </div>`);
+  }
+  $("pdfVaultList").innerHTML = rows.join("");
+  $("pdfVaultList").querySelectorAll("[data-vault-pick]").forEach(b => b.onclick = () => {
+    const k = b.dataset.vaultPick;
+    (k==="sresto"?$("fileSresto"):(k==="swara"?$("fileSwara"):$("fileExtra"))).click();
+  });
+  $("pdfVaultList").querySelectorAll("[data-vault-exp]").forEach(b => b.onclick = async () => {
+    const k = b.dataset.vaultExp;
+    const buf = await idbGet("pdfs", k);
+    if(!buf){ alert("IndexedDB-তে এই PDF পাওয়া যায়নি।"); return; }
+    const blob = new Blob([buf], { type: "application/pdf" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = BOOKS[k].file || `Swarabitan_${k}.pdf`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  });
+}
+
+function querySw(msg){
+  return new Promise(async (resolve) => {
+    if(!("serviceWorker" in navigator) || !location.protocol.startsWith("http")){
+      resolve({ unsupported: true });
+      return;
+    }
+    try{
+      const reg = await navigator.serviceWorker.ready;
+      const target = navigator.serviceWorker.controller || reg.active;
+      if(!target){ resolve({ noController: true }); return; }
+      const ch = new MessageChannel();
+      const timer = setTimeout(() => resolve({ timeout: true }), 4000);
+      ch.port1.onmessage = e => { clearTimeout(timer); resolve(e.data); };
+      target.postMessage(msg, [ch.port2]);
+    }catch(e){ resolve({ error: e.message }); }
+  });
+}
+
+async function checkVerifiedOfflineStatus(retryLibs = false){
+  const statEl = $("statOffline"), detailEl = $("swDetailStatus"), pillEl = $("pillStorage");
+  if(!location.protocol.startsWith("http")){
+    statEl.innerHTML = `অফলাইন: <b style="color:var(--warn)">ফাইল মোড</b>`;
+    detailEl.innerHTML = `<span style="color:var(--warn)"><b>সরাসরি file:// মোডে খোলা হয়েছে।</b></span> Service Worker ক্যাশ শুধুমাত্র HTTPS/localhost-এ (যেমন Vercel/Netlify) কাজ করে। এই মোডে প্রথমবার PDF.js লোড করতে ইন্টারনেট প্রয়োজন; তবে আপনার PDF ও ছবি IndexedDB-তে থাকবে।`;
+    $("retryCacheLibsBtn").hidden = true;
+    return;
+  }
+  const res = await querySw({ type: retryLibs ? "RETRY_CACHE_LIBS" : "CHECK_OFFLINE_STATUS" });
+  if(res.unsupported || res.noController || res.timeout || res.error){
+    statEl.innerHTML = `অফলাইন: <b style="color:var(--warn)">অপ্রস্তুত</b>`;
+    pillEl.className = "pill warn";
+    detailEl.innerHTML = `<span style="color:var(--warn)"><b>Service Worker এখনো সক্রিয় বা নিয়ন্ত্রণে নেই।</b></span> একবার পেজ রিলোড করুন অথবা ইন্টারনেট সংযোগ পরীক্ষা করুন।`;
+    $("retryCacheLibsBtn").hidden = false;
+    return;
+  }
+  if(res.offlineReady){
+    statEl.innerHTML = `অফলাইন: <b style="color:var(--ok)">✓ যাচাইকৃত রেডি</b>`;
+    pillEl.className = "pill ok";
+    detailEl.innerHTML = `<span style="color:var(--ok)"><b>✓ সম্পূর্ণ অফলাইন রেডি (যাচাইকৃত):</b></span> Service Worker সক্রিয় আছে এবং অ্যাপ শেল + PDF.js (<code>pdf.min.js</code> ও <code>pdf.worker.min.js</code>) ক্যাশে সংরক্ষিত আছে।`;
+    $("retryCacheLibsBtn").hidden = true;
+  } else {
+    statEl.innerHTML = `অফলাইন: <b style="color:var(--danger)">⚠ অসম্পূর্ণ ক্যাশ</b>`;
+    pillEl.className = "pill warn";
+    const missList = [...(res.missingCore||[]), ...(res.missingLibs||[])];
+    detailEl.innerHTML = `<span style="color:var(--danger)"><b>⚠ অফলাইন ক্যাশ অসম্পূর্ণ:</b></span> নিচের ফাইলগুলো ক্যাশ করা যায়নি:<br><code style="font-size:11px;word-break:break-all">${esc(missList.join(", "))}</code><br>PDF.js ক্যাশ না হলে অফলাইনে PDF পড়া যাবে না। ইন্টারনেট চালু রেখে নিচের বোতামে ক্লিক করুন।`;
+    $("retryCacheLibsBtn").hidden = false;
+  }
+}
+
+/* =====================================================================
+   4. LIBRARY SEARCH, FILTERING, SELECTION & CARDS
+   ===================================================================== */
+const ALPHAS = ["সব","অ","আ","ই","উ","এ","ও","ক","খ","গ","ঘ","চ","ছ","জ","ড","ত","দ","ধ","ন","প","ফ","ব","ভ","ম","য","র","ল","শ","স","হ"];
+function initAlphaBar(){
+  $("alphaBar").innerHTML = ALPHAS.map(a =>
+    `<button type="button" class="alpha${a==="সব"?" active":""}" data-a="${a==="সব"?"":a}">${a}</button>`
+  ).join("");
+  $("alphaBar").querySelectorAll(".alpha").forEach(btn => {
+    btn.onclick = () => {
+      activeAlpha = btn.dataset.a;
+      $("alphaBar").querySelectorAll(".alpha").forEach(x => x.classList.toggle("active", x === btn));
+      renderSearch();
+    };
+  });
+}
+
+function updatePartDropdown(){
+  const bf = $("bookFilter").value, sel = $("partFilter"), prev = sel.value;
+  let opts = `<option value="all">সব খণ্ড / পর্যায়</option>`;
+  if(bf === "sresto") BOOKS.sresto.parts.forEach(p => opts += `<option value="${p.label}">${p.label}</option>`);
+  else if(bf === "swara") BOOKS.swara.parts.forEach(p => opts += `<option value="${p.label}">${p.label}</option>`);
+  else if(bf === "custom") ["পূজা","প্রেম","প্রকৃতি","স্বদেশ","বিচিত্র","আনুষ্ঠানিক","গীতিনাট্য / নৃত্যনাট্য","অতিরিক্ত খণ্ড","অন্যান্য"].forEach(l => opts += `<option value="${l}">${l}</option>`);
+  else ["খণ্ড ১","খণ্ড ২","খণ্ড ৩","খণ্ড ৪","খণ্ড ৫","খণ্ড ৬"].forEach(l => opts += `<option value="${l}">${l}</option>`);
+  sel.innerHTML = opts;
+  if([...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+
+function getFilteredSongs(){
+  const q = normBn($("songSearch").value);
+  const bf = $("bookFilter").value;
+  const pf = $("partFilter").value;
+  const sf = $("statusFilter").value;
+  const sort = $("sortSelect").value;
+
+  let arr = ALL_SONGS.filter(s => {
+    if(bf === "custom" && !s.custom) return false;
+    if(bf !== "all" && bf !== "custom" && (s.book !== bf || s.type !== "pdf")) return false;
+    if(pf !== "all" && s.part !== pf && s.parjay !== pf) return false;
+    if(sf === "verified" && s.status !== "verified") return false;
+    if(sf === "needs_review" && s.status !== "needs_review") return false;
+    if(sf === "shared" && !s.sharedBoth) return false;
+    if(activeAlpha && !s.title.trim().startsWith(activeAlpha)) return false;
+    if(q){
+      const note = songNotes[s.id] || s.metaNote || "";
+      const hay = normBn(`${s.title} ${s.part||""} ${s.parjay||""} স্বর-${s.vbVol||""} ${s.printed||""} ${s.pdf||""} ${note} ${s.lyrics||""}`);
+      return q.split(" ").every(tok => hay.includes(tok));
+    }
+    return true;
+  });
+
+  if(sort === "az") arr.sort((a,b) => a.title.localeCompare(b.title, "bn"));
+  else if(sort === "book") arr.sort((a,b) => String(a.book||"z").localeCompare(String(b.book||"z")) || (a.pdf||0) - (b.pdf||0));
+  else if(sort === "vol") arr.sort((a,b) => (a.vbVol||999) - (b.vbVol||999) || a.title.localeCompare(b.title, "bn"));
+  return arr;
+}
+
+function songCardHtml(s){
+  const isFav = favs.includes(s.id);
+  const isSel = selectedIds.has(s.id);
+  let bClass = "b-sresto", bLabel = "শ্রেষ্ঠ স্বরলিপি";
+  if(s.type === "images"){ bClass = "b-img"; bLabel = `ছবি (${EN2BN(s.imageCount||1)} পাতা)`; }
+  else if(s.type === "lyrics"){ bClass = "b-text"; bLabel = "গানের কথা"; }
+  else if(s.book === "swara"){ bClass = "b-swara"; bLabel = "স্বরবিতান ১–৫"; }
+  else if(s.book === "extra"){ bClass = "b-img"; bLabel = "৩য় PDF"; }
+
+  const volTag = s.vbVol ? ` · মূল স্বর-${EN2BN(s.vbVol)}` : "";
+  let pageInfo = "";
+  if(s.type === "pdf"){
+    const span = Math.max(1, (s.endPdf || s.pdf) - s.pdf + 1);
+    const pr = s.printed ? `মুদ্রিত ${EN2BN(s.printed)} · ` : "";
+    pageInfo = `${pr}PDF ${EN2BN(s.pdf)}–${EN2BN(s.endPdf||s.pdf)} (${EN2BN(span)} পাতা)`;
+  } else {
+    pageInfo = esc(s.parjay || "");
+  }
+  const noteText = songNotes[s.id] || s.metaNote || "";
+  const statusBadge = s.status === "needs_review"
+    ? `<span class="badge b-rev" title="পর্যালোচনা প্রয়োজন">⚠ পর্যালোচনা</span>`
+    : `<span class="badge b-ver" title="যাচাইকৃত">✓</span>`;
+
+  return `<article class="song${isSel?" selected":""}">
+    <div>
+      <div class="song-top">
+        <div class="song-title-wrap">
+          ${selectMode ? `<input type="checkbox" class="song-chk" data-sel="${esc(s.id)}"${isSel?" checked":""}>` : ""}
+          <div class="song-title">${esc(s.title)}</div>
+        </div>
+        <div class="badges">
+          <span class="badge ${bClass}">${bLabel}</span>
+          ${s.sharedBoth ? `<span class="badge b-both" title="উভয় বইয়েই আছে">২ বইয়েই</span>` : ""}
+          ${statusBadge}
+        </div>
+      </div>
+      <div class="meta">
+        <span>${esc(s.part || s.parjay || "")}${volTag}</span>
+        <span>${pageInfo}</span>
+      </div>
+      ${noteText ? `<div class="note-chip">♪ ${esc(noteText)}</div>` : ""}
+    </div>
+    <div class="song-actions">
+      <button data-open="${esc(s.id)}">খুলুন</button>
+      <button class="blue-btn" data-a4="${esc(s.id)}">🖨️ A4 PDF</button>
+      <button class="fav-btn${isFav?" on":""}" data-fav="${esc(s.id)}">${isFav?"★":"☆"}</button>
+      <button class="secondary" data-meta="${esc(s.id)}" title="পৃষ্ঠা সীমা / স্ট্যাটাস / নোট">✎</button>
+      ${s.custom ? `<button class="danger-btn" data-del="${esc(s.id)}" title="মুছুন">✕</button>` : ""}
+    </div>
+  </article>`;
+}
+
+function bindCardEvents(container){
+  container.querySelectorAll("[data-sel]").forEach(chk => chk.onchange = () => {
+    const id = chk.dataset.sel;
+    if(chk.checked) selectedIds.add(id); else selectedIds.delete(id);
+    chk.closest(".song").classList.toggle("selected", chk.checked);
+    updateSelectBar();
+  });
+  container.querySelectorAll("[data-open]").forEach(b => b.onclick = () => {
+    const s = ALL_SONGS.find(x => x.id === b.dataset.open);
+    if(s) openSong(s);
+  });
+  container.querySelectorAll("[data-a4]").forEach(b => b.onclick = () => {
+    const s = ALL_SONGS.find(x => x.id === b.dataset.a4);
+    if(s) openInA4Studio(s);
+  });
+  container.querySelectorAll("[data-fav]").forEach(b => b.onclick = () => {
+    const id = b.dataset.fav;
+    favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id];
+    saveState(); renderSearch(); renderFavs();
+  });
+  container.querySelectorAll("[data-meta]").forEach(b => b.onclick = () => {
+    const s = ALL_SONGS.find(x => x.id === b.dataset.meta);
+    if(!s) return;
+    if(s.custom && s.type !== "pdf") openEditCustomModal(s);
+    else openEditMetaModal(s);
+  });
+  container.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if(!confirm("এই গানটি মুছে ফেলবেন?")) return;
+    const id = b.dataset.del;
+    customSongs = customSongs.filter(x => x.id !== id);
+    selectedIds.delete(id);
+    try{ await idbDel("songImages", id); }catch(e){}
+    ALL_SONGS = buildAllSongs();
+    saveState(); renderSearch(); renderFavs(); updateSelectBar();
+  });
+}
+
+function updateSelectBar(){
+  $("selectBar").classList.toggle("hidden", !selectMode);
+  $("toggleSelectMode").classList.toggle("gold-btn", selectMode);
+  $("selectedCountText").textContent = `${EN2BN(selectedIds.size)}টি গান নির্বাচিত`;
+  $("exportSelectedPdfBtn").disabled = selectedIds.size === 0;
+}
+
+function renderSearch(){
+  const arr = getFilteredSongs();
+  $("matchCount").textContent = `${EN2BN(arr.length)}টি গান পাওয়া গেছে`;
+  const box = $("results");
+  box.innerHTML = arr.length ? arr.map(songCardHtml).join("") : `<div class="empty">কোনো গান পাওয়া যায়নি।</div>`;
+  bindCardEvents(box);
+}
+function renderFavs(){
+  const arr = favs.map(id => ALL_SONGS.find(s => s.id === id)).filter(Boolean);
+  const box = $("favResults");
+  box.innerHTML = arr.length ? arr.map(songCardHtml).join("") : `<div class="empty">এখনও কোনো প্রিয় গান নেই।</div>`;
+  bindCardEvents(box);
+}
+function renderMarks(){
+  const box = $("markResults");
+  if(!marks.length){ box.innerHTML = `<div class="empty">এখনও কোনো বুকমার্ক নেই।</div>`; return; }
+  box.innerHTML = marks.map((m, i) => `<article class="song">
+    <div>
+      <div class="song-top"><div class="song-title">${esc(m.note || ("পৃষ্ঠা "+EN2BN(m.pdf)))}</div>
+      <span class="badge ${m.book==="sresto"?"b-sresto":"b-swara"}">${BOOKS[m.book]?.short||"PDF"}</span></div>
+      <div class="meta"><span>PDF পৃষ্ঠা ${EN2BN(m.pdf)}</span></div>
+    </div>
+    <div class="song-actions">
+      <button data-mb="${m.book}" data-mp="${m.pdf}">খুলুন</button>
+      <button class="danger-btn" data-rm="${i}">মুছুন</button>
+    </div>
+  </article>`).join("");
+  box.querySelectorAll("[data-mp]").forEach(b => b.onclick = () => openPdfLocation(b.dataset.mb, +b.dataset.mp, "বুকমার্ক করা পৃষ্ঠা"));
+  box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { marks.splice(+b.dataset.rm, 1); saveState(); renderMarks(); });
+}
+function renderRecent(){
+  const box = $("recentResults");
+  if(!recent.length){ box.innerHTML = `<div class="empty">সম্প্রতি কোনো গান খোলা হয়নি।</div>`; return; }
+  box.innerHTML = recent.map(r => `<article class="song">
+    <div>
+      <div class="song-top"><div class="song-title">${esc(r.title)}</div>
+      <span class="badge ${r.book==="sresto"?"b-sresto":(r.book==="swara"?"b-swara":"b-img")}">${r.badge||BOOKS[r.book]?.short||"গান"}</span></div>
+      <div class="meta"><span>${r.sub||""}</span></div>
+    </div>
+    <div class="song-actions"><button data-rid="${esc(r.songId||"")}" data-rb="${r.book||""}" data-rp="${r.pdf||1}" data-rt="${esc(r.title)}">পুনরায় খুলুন</button></div>
+  </article>`).join("");
+  box.querySelectorAll("[data-rt]").forEach(b => b.onclick = () => {
+    const s = b.dataset.rid ? ALL_SONGS.find(x => x.id === b.dataset.rid) : null;
+    if(s) openSong(s);
+    else openPdfLocation(b.dataset.rb || "sresto", +b.dataset.rp, b.dataset.rt);
+  });
+}
+
+function renderVolumes(){
+  const cards = [];
+  cards.push(`<div class="vol-card">
+    <h4>শ্রেষ্ঠ রবীন্দ্র স্বরলিপি — মূল অখণ্ড সূচি (২৪০ গান)</h4>
+    <p>বিন্যাসক্রমিক (পৃ. ৫–১১), বর্ণানুক্রমিক (পৃ. ১৩–১৬) ও আকারমাত্রিক ব্যাখ্যা।</p>
+    <div class="vol-btns">
+      <button data-vb="sresto" data-vp="5" data-vt="শ্রেষ্ঠ স্বরলিপি — বিন্যাসক্রমিক সূচি">বিন্যাসক্রমিক</button>
+      <button class="secondary" data-vb="sresto" data-vp="13" data-vt="শ্রেষ্ঠ স্বরলিপি — বর্ণানুক্রমিক সূচি">বর্ণানুক্রমিক</button>
+      <button class="secondary" data-vb="sresto" data-vp="143" data-vt="আকারমাত্রিক স্বরলিপি ব্যাখ্যা">ব্যাখ্যা</button>
+    </div>
+  </div>`);
+  BOOKS.sresto.parts.forEach(p => {
+    cards.push(`<div class="vol-card">
+      <h4>শ্রেষ্ঠ স্বরলিপি — ${p.label}</h4>
+      <p>মুদ্রিত ${EN2BN(p.pStart)}–${EN2BN(p.pEnd)} · PDF ${EN2BN(p.startPdf)}–${EN2BN(p.endPdf)} · অফসেট +${EN2BN(p.offset)}</p>
+      <div class="vol-btns">
+        <button data-vb="sresto" data-vp="${p.startPdf}" data-vt="শ্রেষ্ঠ স্বরলিপি ${p.label}">প্রথম গান</button>
+        <button class="secondary" data-vb="sresto" data-vp="${p.tocPdf}" data-vt="শ্রেষ্ঠ স্বরলিপি ${p.label} সূচি">খণ্ড সূচি</button>
+      </div>
+    </div>`);
+  });
+  BOOKS.swara.parts.forEach(p => {
+    const cnt = ALL_SONGS.filter(x => x.book === "swara" && x.part === p.label && !x.custom).length;
+    cards.push(`<div class="vol-card">
+      <h4>বিশ্বভারতী স্বরবিতান — ${p.label} (${EN2BN(cnt)} গান)</h4>
+      <p>PDF ${EN2BN(p.startPdf)}–${EN2BN(p.endPdf)} · সকল গান ও অফসেট যাচাইকৃত।</p>
+      <div class="vol-btns">
+        <button class="gold-btn" data-vb="swara" data-vp="${p.tocPdf}" data-vt="স্বরবিতান ${p.label} সূচিপত্র">সূচিপত্র</button>
+        <button data-vb="swara" data-vp="${p.startPdf}" data-vt="স্বরবিতান ${p.label}">প্রথম গান</button>
+        <button class="secondary" data-vb="swara" data-vp="${p.guidePdf}" data-vt="স্বরলিপি ব্যাখ্যা">ব্যাখ্যা</button>
+      </div>
+    </div>`);
+  });
+  $("volGrid").innerHTML = cards.join("");
+  $("volGrid").querySelectorAll("[data-vp]").forEach(b => b.onclick = () => openPdfLocation(b.dataset.vb, +b.dataset.vp, b.dataset.vt));
+}
+
+function updateCounters(){
+  $("statTotal").textContent = EN2BN(ALL_SONGS.length);
+  $("statSresto").textContent = EN2BN(ALL_SONGS.filter(x => x.book === "sresto" && !x.custom).length);
+  $("statSwara").textContent = EN2BN(ALL_SONGS.filter(x => x.book === "swara" && !x.custom).length);
+  $("statCustom").textContent = EN2BN(customSongs.length);
+  $("statVerified").textContent = EN2BN(ALL_SONGS.filter(x => x.status === "verified").length);
+  $("statFavs").textContent = EN2BN(favs.length);
+  $("tabCntLib").textContent = EN2BN(ALL_SONGS.length);
+  $("tabCntFav").textContent = EN2BN(favs.length);
+  $("tabCntMark").textContent = EN2BN(marks.length);
+}
+
+/* =====================================================================
+   5. PDF ENGINE + STRICT STORAGE ERROR HANDLING (Issue 4)
+   ===================================================================== */
+function updatePdfPills(){
+  const sOk = !!pdfDocs.sresto, wOk = !!pdfDocs.swara, eOk = !!pdfDocs.extra;
+  $("pillSresto").className = "pill " + (sOk ? (pdfSavedInDb.sresto ? "ok" : "warn") : "miss");
+  $("pillSwara").className = "pill " + (wOk ? (pdfSavedInDb.swara ? "ok" : "warn") : "miss");
+  $("pillExtra").className = "pill" + (eOk ? (pdfSavedInDb.extra ? " ok" : " warn") : "");
+  if(eOk) $("pillExtra").innerHTML = `<span class="dot"></span><span>৩য় PDF (${EN2BN(BOOKS.extra.pages)} পৃ.)</span>`;
+  $("setupBanner").classList.toggle("hidden", sOk && wOk);
+}
+
+async function loadPdfBytes(bookKey, arrayBuffer, persist = true){
+  if(typeof pdfjsLib === "undefined"){
+    showStorageAlert("PDF.js লাইব্রেরি লোড হয়নি", "PDF দেখার জন্য প্রথমবার ইন্টারনেট সংযোগ প্রয়োজন (অথবা PWA ক্যাশে PDF.js সংরক্ষিত থাকতে হবে)।");
+    return false;
+  }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const copy = persist ? arrayBuffer.slice(0) : null;
+  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) }).promise;
+  let targetKey = bookKey;
+  if(bookKey !== "extra"){
+    if(doc.numPages === 784) targetKey = "sresto";
+    else if(doc.numPages === 762) targetKey = "swara";
+  }
+  pdfDocs[targetKey] = doc;
+  BOOKS[targetKey].pages = doc.numPages;
+
+  if(persist && copy){
+    await requestPersistentStorage(true);
+    try{
+      await idbPut("pdfs", targetKey, copy);
+      pdfSavedInDb[targetKey] = true;
+    }catch(err){
+      pdfSavedInDb[targetKey] = false;
+      showStorageAlert(
+        `${BOOKS[targetKey].short} ব্রাউজারে সেভ করা যায়নি`,
+        `PDF-টি এই সেশনের জন্য লোড হয়েছে, তবে IndexedDB-তে সংরক্ষণ ব্যর্থ হয়েছে (${err.message})। পেজ রিলোড করলে আবার PDF বেছে দিতে হবে। ডিভাইসে ফাঁকা জায়গা পরীক্ষা করুন বা Incognito মোড বন্ধ করুন।`
+      );
+    }
+  } else if(!persist){
+    pdfSavedInDb[targetKey] = true;
+  }
+
+  updatePdfPills();
+  updateBulkPdfInfo();
+  if($("reader").classList.contains("active") && activeBook === targetKey) renderReader();
+  if($("a4studio").classList.contains("active") && $("a4BookSelect").value === targetKey) buildA4Preview();
+  return true;
+}
+
+async function tryAutoLoadPdfs(){
+  for(const key of ["sresto", "swara", "extra"]){
+    try{
+      const cached = await idbGet("pdfs", key);
+      if(cached){ await loadPdfBytes(key, cached, false); continue; }
+    }catch(e){}
+    if(BOOKS[key].file && location.protocol.startsWith("http")){
+      try{
+        const resp = await fetch(encodeURI(BOOKS[key].file));
+        if(resp.ok){
+          const buf = await resp.arrayBuffer();
+          await loadPdfBytes(key, buf, false);
+          pdfSavedInDb[key] = false; // loaded from server, not DB
+        }
+      }catch(e){}
+    }
+  }
+  updatePdfPills();
+}
+
+function handlePdfFile(bookKey, file){
+  if(!file) return;
+  const fr = new FileReader();
+  fr.onload = async () => {
+    try{ await loadPdfBytes(bookKey, fr.result, true); }
+    catch(e){ showStorageAlert("PDF ফাইল পড়া যায়নি", e.message); }
+  };
+  fr.readAsArrayBuffer(file);
+}
+
+function switchTab(id){
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === id));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === id));
+  if(id === "favs") renderFavs();
+  if(id === "marks") renderMarks();
+  if(id === "recent") renderRecent();
+  if(id === "reader") renderReader();
+}
+
+function addRecent(item){
+  recent = [item, ...recent.filter(r => !(r.songId && item.songId && r.songId === item.songId) && !(r.book === item.book && r.pdf === item.pdf && !item.songId))].slice(0, 25);
+  saveState();
+}
+
+function openSong(s){
+  currentSong = s;
+  if(s.type === "pdf"){
+    activeBook = s.book;
+    currentPage = s.pdf;
+    addRecent({ songId: s.id, book: s.book, pdf: s.pdf, title: s.title, sub: `${s.part} · PDF ${EN2BN(s.pdf)}–${EN2BN(s.endPdf||s.pdf)}` });
+  } else {
+    addRecent({ songId: s.id, book: "", pdf: 1, title: s.title, badge: s.type==="images"?"ছবি":"লিরিক্স", sub: s.parjay || "" });
+  }
+  switchTab("reader");
+}
+
+function openPdfLocation(bookKey, pageNo, title){
+  currentSong = null;
+  activeBook = bookKey;
+  currentPage = Math.max(1, Math.min(BOOKS[bookKey].pages || 999, Number(pageNo) || 1));
+  $("readerSongTitle").textContent = title || BOOKS[bookKey].name;
+  addRecent({ book: bookKey, pdf: currentPage, title: title || ("পৃষ্ঠা " + EN2BN(currentPage)), sub: `PDF পৃষ্ঠা ${EN2BN(currentPage)}` });
+  switchTab("reader");
+}
+
+async function renderSinglePdfCanvas(doc, pageNo, canvas, targetW){
+  const page = await doc.getPage(pageNo);
+  const base = page.getViewport({ scale: 1 });
+  const s = zoomScale === -1 ? Math.max(.45, targetW / base.width) : zoomScale;
+  const vp = page.getViewport({ scale: s });
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.25);
+  canvas.width = Math.floor(vp.width * dpr);
+  canvas.height = Math.floor(vp.height * dpr);
+  canvas.style.width = Math.floor(vp.width) + "px";
+  canvas.style.height = Math.floor(vp.height) + "px";
+  const ctx = canvas.getContext("2d");
+  const task = page.render({ canvasContext: ctx, viewport: vp, transform: dpr===1 ? null : [dpr,0,0,dpr,0,0] });
+  renderTasks.push(task);
+  await task.promise;
+}
+
+async function renderReader(){
+  const c1 = $("pdfCanvas1"), c2 = $("pdfCanvas2"), msg = $("readerMsg"), customWrap = $("customViewWrap");
+  for(const t of renderTasks){ try{ t.cancel(); }catch(e){} }
+  renderTasks = [];
+
+  if(currentSong && currentSong.type !== "pdf"){
+    c1.hidden = true; c2.hidden = true; msg.hidden = true;
+    customWrap.hidden = false; customWrap.style.display = "flex";
+    const note = songNotes[currentSong.id] || currentSong.metaNote || "";
+    $("readerSongTitle").textContent = currentSong.title;
+    $("readerPageLabel").textContent = `${currentSong.parjay || ""}${note ? " · " + note : ""}`;
+    if(currentSong.type === "images"){
+      customWrap.innerHTML = `<div class="reader-msg">ছবি লোড হচ্ছে…</div>`;
+      const imgs = await idbGet("songImages", currentSong.id);
+      if(!imgs || !imgs.length){
+        customWrap.innerHTML = `<div class="reader-msg"><h3>ছবি পাওয়া যায়নি</h3><p>গানটি সম্পাদনা করে আবার ছবি যুক্ত করুন।</p></div>`;
+      } else {
+        const wStyle = zoomScale === -1 ? "max-width:100%" : `width:${Math.round(zoomScale*720)}px;max-width:none`;
+        customWrap.innerHTML = imgs.map((im, i) => `<img class="img-page" src="${im.dataUrl}" style="${wStyle}" alt="Page ${i+1}">`).join("");
+      }
+    } else {
+      customWrap.innerHTML = `<div class="text-reader-sheet">
+        <h2>${esc(currentSong.title)}</h2>
+        <div class="text-reader-meta">
+          ${currentSong.parjay ? `<span><b>পর্যায়:</b> ${esc(currentSong.parjay)}</span>` : ""}
+          ${note ? `<span><b>রাগ / তাল / স্কেল:</b> ${esc(note)}</span>` : ""}
+        </div>
+        <div class="text-reader-lyrics">${esc(currentSong.lyrics || "")}</div>
+        ${currentSong.swaraText ? `<div class="text-reader-swara"><b>স্বরলিপি / কর্ড:</b>\n${esc(currentSong.swaraText)}</div>` : ""}
+      </div>`;
+    }
+    return;
+  }
+
+  customWrap.hidden = true; customWrap.style.display = "none";
+  const doc = pdfDocs[activeBook];
+  const total = BOOKS[activeBook].pages || 1;
+  $("readerBook").value = activeBook;
+  $("pageInput").max = total;
+  $("pageInput").value = currentPage;
+  const isMarked = marks.some(m => m.book === activeBook && m.pdf === currentPage);
+  $("bookmarkPage").textContent = isMarked ? "★ বুকমার্ক" : "☆ বুকমার্ক";
+
+  if(currentSong && currentSong.type === "pdf"){
+    const n = songNotes[currentSong.id];
+    const span = Math.max(1, (currentSong.endPdf || currentSong.pdf) - currentSong.pdf + 1);
+    $("readerSongTitle").textContent = `${currentSong.title} (${EN2BN(span)} পাতা)${n ? " · " + n : ""}`;
+  }
+
+  if(!doc){
+    c1.hidden = true; c2.hidden = true; msg.hidden = false;
+    $("readerPageLabel").textContent = `${BOOKS[activeBook].name} — PDF সংযুক্ত নয়`;
+    msg.querySelector("h3").textContent = `${BOOKS[activeBook].name} লোড হয়নি`;
+    return;
+  }
+
+  msg.hidden = true; c1.hidden = false;
+  const wrap = $("canvasWrap");
+  const twoUp = spreadMode && wrap.clientWidth > 860 && currentPage < total;
+  c2.hidden = !twoUp;
+  const availW = twoUp ? (wrap.clientWidth - 42)/2 : (wrap.clientWidth - 28);
+  const labelEnd = twoUp ? `–${EN2BN(currentPage+1)}` : "";
+  $("readerPageLabel").textContent = `${BOOKS[activeBook].name} · PDF পৃষ্ঠা ${EN2BN(currentPage)}${labelEnd} / ${EN2BN(total)}`;
+
+  try{
+    await renderSinglePdfCanvas(doc, currentPage, c1, availW);
+    if(twoUp) await renderSinglePdfCanvas(doc, currentPage + 1, c2, availW);
+    wrap.scrollTop = 0;
+  }catch(e){
+    if(e && e.name !== "RenderingCancelledException") console.error(e);
+  }
+}
+
+/* =====================================================================
+   6. FULL-SONG A4 ENGINE — NO TRUNCATION + READABILITY CHECK + MULTI-PAGE
+   ===================================================================== */
+function autoCropAndClean(srcCanvas, doCrop, doClean){
+  const w = srcCanvas.width, h = srcCanvas.height;
+  const ctx = srcCanvas.getContext("2d", { willReadFrequently: true });
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+
+  if(doClean){
+    for(let i = 0; i < d.length; i += 4){
+      const lum = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+      let v;
+      if(lum > 205) v = 255;
+      else if(lum < 135) v = Math.max(0, Math.round(lum * 0.25));
+      else v = Math.round(((lum - 135) / 70) * 255);
+      d[i] = d[i+1] = d[i+2] = v; d[i+3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  if(!doCrop) return srcCanvas;
+
+  const step = 2;
+  const rowCounts = new Int32Array(h), colCounts = new Int32Array(w);
+  for(let y = 4; y < h - 4; y += step){
+    let rc = 0; const rowOff = y * w * 4;
+    for(let x = 4; x < w - 4; x += step){
+      const idx = rowOff + x * 4;
+      if(d[idx] < 225 || d[idx+1] < 225 || d[idx+2] < 225){ rc++; colCounts[x]++; }
+    }
+    rowCounts[y] = rc;
+  }
+  let top = 0, bottom = h - 1, left = 0, right = w - 1;
+  while(top < h - 1 && rowCounts[top] < 3) top++;
+  while(bottom > top && rowCounts[bottom] < 3) bottom--;
+  while(left < w - 1 && colCounts[left] < 3) left++;
+  while(right > left && colCounts[right] < 3) right--;
+  if(right - left < w * 0.15 || bottom - top < h * 0.05) return srcCanvas;
+
+  const padX = Math.round(w * 0.015), padY = Math.round(h * 0.012);
+  left = Math.max(0, left - padX); right = Math.min(w - 1, right + padX);
+  top = Math.max(0, top - padY); bottom = Math.min(h - 1, bottom + padY);
+  const cw = right - left + 1, ch = bottom - top + 1;
+  const out = document.createElement("canvas");
+  out.width = cw; out.height = ch;
+  out.getContext("2d").drawImage(srcCanvas, left, top, cw, ch, 0, 0, cw, ch);
+  return out;
+}
+
+function splitBalancedColumns(canvases){
+  if(canvases.length <= 1) return [canvases, []];
+  const heights = canvases.map(c => c.height / c.width);
+  let bestSplit = 1, bestMax = Infinity;
+  for(let k = 1; k < canvases.length; k++){
+    const mx = Math.max(heights.slice(0,k).reduce((a,b)=>a+b,0), heights.slice(k).reduce((a,b)=>a+b,0));
+    if(mx < bestMax){ bestMax = mx; bestSplit = k; }
+  }
+  return [canvases.slice(0, bestSplit), canvases.slice(bestSplit)];
+}
+
+function drawA4HeaderFooter(ctx, W, H, dpi, title, subNote, footerText, showHeader){
+  const mX = Math.round(W * 0.032);
+  if(showHeader){
+    const topY = Math.round(H * 0.02);
+    const hdrH = Math.round(dpi * 0.38);
+    ctx.fillStyle = "#14332a";
+    ctx.font = `700 ${Math.round(dpi * 0.145)}px "Noto Sans Bengali", system-ui, sans-serif`;
+    ctx.textBaseline = "top";
+    ctx.fillText(title || "রবীন্দ্রসঙ্গীত স্বরলিপি", mX, topY);
+    if(subNote){
+      ctx.fillStyle = "#4b554f";
+      ctx.font = `500 ${Math.round(dpi * 0.092)}px "Noto Sans Bengali", system-ui, sans-serif`;
+      ctx.fillText(subNote, mX, topY + Math.round(dpi * 0.185));
+    }
+    ctx.strokeStyle = "#b88635";
+    ctx.lineWidth = Math.max(2, Math.round(dpi * 0.01));
+    ctx.beginPath(); ctx.moveTo(mX, topY + hdrH); ctx.lineTo(W - mX, topY + hdrH); ctx.stroke();
+  }
+  if(footerText){
+    ctx.fillStyle = "#7a847e";
+    ctx.font = `500 ${Math.round(dpi * 0.075)}px "Noto Sans Bengali", system-ui, sans-serif`;
+    ctx.textBaseline = "bottom";
+    ctx.fillText(footerText, mX, H - Math.round(H * 0.012));
+  }
+}
+
+function evalOnePageLayout(canvases, layout, dpi, hasHeader){
+  const isLand = layout.endsWith("-l");
+  const W = Math.round((isLand ? 297 : 210) / 25.4 * dpi);
+  const H = Math.round((isLand ? 210 : 297) / 25.4 * dpi);
+  const mX = Math.round(W * 0.032);
+  const mTop = Math.round(H * 0.024) + (hasHeader ? Math.round(dpi * 0.43) : 0);
+  const mBot = Math.round(H * 0.028);
+  const availW = W - mX * 2, availH = H - mTop - mBot;
+  const gap = Math.round(dpi * 0.11);
+  const fullPortraitW = Math.round(210 / 25.4 * dpi * 0.936);
+
+  if(layout === "stack-p"){
+    const refW = Math.max(...canvases.map(c => c.width));
+    const totalH = canvases.reduce((s, c) => s + c.height * (refW / c.width), 0);
+    const scale = Math.min(availW / refW, (availH - gap * (canvases.length - 1)) / totalH);
+    const renderedW = refW * scale;
+    return { scale, readabilityPct: Math.round((renderedW / fullPortraitW) * 100), W, H, isLand, layout };
+  }
+  if(layout === "col2-p" || layout === "col2-l"){
+    const [L, R] = splitBalancedColumns(canvases);
+    const colW = (availW - gap * 1.4) / 2;
+    const calcCol = arr => {
+      if(!arr.length) return { sc: 999, rw: colW };
+      const refW = Math.max(...arr.map(c => c.width));
+      const totH = arr.reduce((s, c) => s + c.height * (refW / c.width), 0);
+      const sc = Math.min(colW / refW, (availH - gap * Math.max(0, arr.length - 1)) / totH);
+      return { sc, rw: refW * sc };
+    };
+    const cL = calcCol(L), cR = calcCol(R);
+    const renderedW = Math.min(cL.rw, cR.rw);
+    return { scale: Math.min(cL.sc, cR.sc), readabilityPct: Math.round((renderedW / fullPortraitW) * 100), W, H, isLand, layout, L, R };
+  }
+  // Dynamic grid (handles ANY number of pages without cutting!)
+  const cols = canvases.length <= 4 ? 2 : (isLand ? Math.ceil(Math.sqrt(canvases.length * 1.4)) : Math.ceil(Math.sqrt(canvases.length)));
+  const rows = Math.ceil(canvases.length / cols);
+  const cellW = (availW - gap * (cols - 1)) / cols;
+  const cellH = (availH - gap * (rows - 1)) / rows;
+  let minRW = Infinity, minSc = Infinity;
+  canvases.forEach(c => {
+    const sc = Math.min(cellW / c.width, cellH / c.height);
+    if(sc < minSc) minSc = sc;
+    if(c.width * sc < minRW) minRW = c.width * sc;
+  });
+  return { scale: minSc, readabilityPct: Math.round((minRW / fullPortraitW) * 100), W, H, isLand, layout, cols, rows };
+}
+
+function renderOnePageSheet(canvases, chosenLayout, dpi, showHeader, title, subNote, footerText, forcePortrait = false){
+  let plan;
+  if(chosenLayout === "auto"){
+    let candidates = canvases.length === 1
+      ? ["stack-p"]
+      : (canvases.length === 2 ? ["stack-p", "col2-l", "col2-p"] : ["col2-p", "col2-l", "grid-p", "grid-l", "stack-p"]);
+    if(forcePortrait) candidates = candidates.filter(l => l.endsWith("-p"));
+    plan = candidates.map(l => evalOnePageLayout(canvases, l, dpi, showHeader))
+                     .sort((a,b) => b.readabilityPct - a.readabilityPct)[0];
+  } else {
+    const lay = forcePortrait ? chosenLayout.replace("-l", "-p") : chosenLayout;
+    plan = evalOnePageLayout(canvases, lay, dpi, showHeader);
+  }
+
+  const out = document.createElement("canvas");
+  out.width = plan.W; out.height = plan.H;
+  const ctx = out.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, plan.W, plan.H);
+  drawA4HeaderFooter(ctx, plan.W, plan.H, dpi, title, subNote, footerText, showHeader);
+
+  const mX = Math.round(plan.W * 0.032);
+  const mTop = Math.round(plan.H * 0.024) + (showHeader ? Math.round(dpi * 0.44) : 0);
+  const mBot = Math.round(plan.H * 0.028);
+  const availW = plan.W - mX * 2, availH = plan.H - mTop - mBot;
+  const gap = Math.round(dpi * 0.11);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+
+  if(plan.layout === "stack-p"){
+    const refW = Math.max(...canvases.map(c => c.width));
+    const totalH = canvases.reduce((s, c) => s + c.height * (refW / c.width), 0);
+    const sc = Math.min(availW / refW, (availH - gap * (canvases.length - 1)) / totalH);
+    let y = mTop;
+    for(const c of canvases){
+      const dw = Math.round(refW * sc), dh = Math.round(c.height * (refW / c.width) * sc);
+      ctx.drawImage(c, 0, 0, c.width, c.height, Math.round((plan.W - dw) / 2), y, dw, dh);
+      y += dh + gap;
+    }
+  } else if(plan.layout === "col2-p" || plan.layout === "col2-l"){
+    const colGap = Math.round(gap * 1.5), colW = (availW - colGap) / 2;
+    ctx.strokeStyle = "#e2ddd0"; ctx.lineWidth = Math.max(1, Math.round(dpi * 0.008));
+    ctx.beginPath(); ctx.moveTo(Math.round(plan.W/2), mTop); ctx.lineTo(Math.round(plan.W/2), plan.H - mBot); ctx.stroke();
+    const drawCol = (arr, xStart) => {
+      if(!arr.length) return;
+      const refW = Math.max(...arr.map(c => c.width));
+      const totH = arr.reduce((s, c) => s + c.height * (refW / c.width), 0);
+      const sc = Math.min(colW / refW, (availH - gap * Math.max(0, arr.length - 1)) / totH);
+      let y = mTop;
+      for(const c of arr){
+        const dw = Math.round(refW * sc), dh = Math.round(c.height * (refW / c.width) * sc);
+        ctx.drawImage(c, 0, 0, c.width, c.height, Math.round(xStart + (colW - dw) / 2), y, dw, dh);
+        y += dh + gap;
+      }
+    };
+    drawCol(plan.L, mX); drawCol(plan.R, mX + colW + colGap);
+  } else {
+    const cols = plan.cols, rows = plan.rows;
+    const cellW = (availW - gap * (cols - 1)) / cols;
+    const cellH = (availH - gap * (rows - 1)) / rows;
+    canvases.forEach((c, idx) => {
+      const r = Math.floor(idx / cols), col = idx % cols;
+      const sc = Math.min(cellW / c.width, cellH / c.height);
+      const dw = Math.round(c.width * sc), dh = Math.round(c.height * sc);
+      const dx = Math.round(mX + col * (cellW + gap) + (cellW - dw) / 2);
+      const dy = Math.round(mTop + r * (cellH + gap) + (cellH - dh) / 2);
+      ctx.drawImage(c, 0, 0, c.width, c.height, dx, dy, dw, dh);
+    });
+  }
+
+  return { canvas: out, orientation: plan.isLand ? "landscape" : "portrait", readabilityPct: plan.readabilityPct, layout: plan.layout };
+}
+
+function renderMultiPageSheets(canvases, perSheetMode, dpi, showHeader, title, subNote, baseFooter, forcePortrait = false){
+  const sheets = [];
+  const perSheet = perSheetMode === "1" ? 1 : 2;
+  const totalSheets = Math.ceil(canvases.length / perSheet);
+  for(let i = 0; i < canvases.length; i += perSheet){
+    const chunk = canvases.slice(i, i + perSheet);
+    const sheetNo = Math.floor(i / perSheet) + 1;
+    const layout = perSheet === 1 ? "stack-p" : ((perSheetMode === "2-l" && !forcePortrait) ? "col2-l" : "col2-p");
+    const foot = `${baseFooter} · A4 পাতা ${EN2BN(sheetNo)} / ${EN2BN(totalSheets)}`;
+    const sh = renderOnePageSheet(chunk, layout, dpi, showHeader, title, subNote, foot, forcePortrait);
+    sheets.push(sh);
+  }
+  return sheets;
+}
+
+function renderTextSongToA4Sheets(song, outputMode, dpi, showHeader, title, subNote, forcePortrait = false){
+  const isLand = !forcePortrait && outputMode === "onepage" && $("a4Layout").value.endsWith("-l");
+  const W = Math.round((isLand ? 297 : 210) / 25.4 * dpi);
+  const H = Math.round((isLand ? 210 : 297) / 25.4 * dpi);
+  const mX = Math.round(W * 0.05);
+  const mTop = Math.round(H * 0.03) + (showHeader ? Math.round(dpi * 0.48) : 0);
+  const mBot = Math.round(H * 0.04);
+  const availW = W - mX * 2, availH = H - mTop - mBot;
+
+  const fullLines = [];
+  (song.lyrics || "").split("\n").forEach(l => fullLines.push({ text: l, kind: "lyric" }));
+  if(song.swaraText && song.swaraText.trim()){
+    fullLines.push({ text: "", kind: "gap" });
+    fullLines.push({ text: "— স্বরলিপি / কর্ড —", kind: "head" });
+    song.swaraText.split("\n").forEach(l => fullLines.push({ text: l, kind: "swara" }));
+  }
+
+  const measureCtx = document.createElement("canvas").getContext("2d");
+  function wrapLines(maxW, fontPx){
+    measureCtx.font = `500 ${fontPx}px "Noto Sans Bengali", system-ui, sans-serif`;
+    const res = [];
+    for(const item of fullLines){
+      if(!item.text.trim()){ res.push({ text: "", kind: item.kind }); continue; }
+      const words = item.text.split(" "); let cur = "";
+      for(const w of words){
+        const test = cur ? cur + " " + w : w;
+        if(measureCtx.measureText(test).width > maxW && cur){ res.push({ text: cur, kind: item.kind }); cur = w; }
+        else cur = test;
+      }
+      if(cur) res.push({ text: cur, kind: item.kind });
+    }
+    return res;
+  }
+
+  if(outputMode === "multipage"){
+    // Fixed comfortable readable font, paginate across as many A4 sheets as needed!
+    const fontPx = Math.round(dpi * 0.145);
+    const lineH = Math.round(fontPx * 1.56);
+    const wrapped = wrapLines(availW, fontPx);
+    const linesPerPage = Math.max(8, Math.floor(availH / lineH));
+    const totalSheets = Math.max(1, Math.ceil(wrapped.length / linesPerPage));
+    const sheets = [];
+    for(let p = 0; p < totalSheets; p++){
+      const out = document.createElement("canvas"); out.width = W; out.height = H;
+      const ctx = out.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+      drawA4HeaderFooter(ctx, W, H, dpi, title || song.title, subNote, `লিরিক্স A4 পাতা ${EN2BN(p+1)} / ${EN2BN(totalSheets)}`, showHeader);
+      ctx.textBaseline = "top";
+      wrapped.slice(p * linesPerPage, (p+1) * linesPerPage).forEach((ln, idx) => {
+        ctx.fillStyle = ln.kind==="head" ? "#14332a" : (ln.kind==="swara" ? "#2b3d35" : "#111815");
+        ctx.font = `${ln.kind==="head"?700:500} ${ln.kind==="swara"?Math.round(fontPx*0.92):fontPx}px "Noto Sans Bengali", ${ln.kind==="swara"?"monospace":"system-ui"}, sans-serif`;
+        ctx.fillText(ln.text, mX, mTop + idx * lineH);
+      });
+      sheets.push({ canvas: out, orientation: "portrait", readabilityPct: 100, layout: "multipage-text" });
+    }
+    return sheets;
+  }
+
+  // 1-Page Compact Text Mode with honest readability percentage
+  let chosenCols = $("a4Layout").value.startsWith("col2") ? 2 : 1;
+  const idealFont = Math.round(dpi * 0.145);
+  let bestFont = idealFont;
+  const min1Col = Math.round(dpi * 0.105);
+  if(chosenCols === 1){
+    let f = bestFont;
+    while(f >= min1Col){
+      if(wrapLines(availW, f).length * (f * 1.55) <= availH){ bestFont = f; break; }
+      f -= 2;
+    }
+    if(f < min1Col) chosenCols = 2;
+  }
+  if(chosenCols === 2){
+    const colW = (availW - Math.round(dpi * 0.25)) / 2;
+    let f = Math.round(dpi * 0.13);
+    while(f >= Math.round(dpi * 0.06)){
+      if(Math.ceil(wrapLines(colW, f).length / 2) * (f * 1.52) <= availH){ bestFont = f; break; }
+      f -= 2;
+    }
+    if(f < Math.round(dpi * 0.06)) bestFont = Math.round(dpi * 0.06);
+  }
+  const colGap = Math.round(dpi * 0.25);
+  const colW = chosenCols === 2 ? (availW - colGap) / 2 : availW;
+  const wrapped = wrapLines(colW, bestFont);
+  const lineH = Math.round(bestFont * 1.52);
+  const perCol = chosenCols === 2 ? Math.ceil(wrapped.length / 2) : wrapped.length;
+
+  const out = document.createElement("canvas"); out.width = W; out.height = H;
+  const ctx = out.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+  drawA4HeaderFooter(ctx, W, H, dpi, title || song.title, subNote, `১ পাতায় A4 লিরিক্স (${EN2BN(chosenCols)} কলাম)`, showHeader);
+  if(chosenCols === 2){
+    ctx.strokeStyle = "#e5dfd2"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(Math.round(W/2), mTop); ctx.lineTo(Math.round(W/2), H - mBot); ctx.stroke();
+  }
+  ctx.textBaseline = "top";
+  wrapped.forEach((ln, idx) => {
+    const col = chosenCols === 2 && idx >= perCol ? 1 : 0;
+    const row = col === 1 ? idx - perCol : idx;
+    ctx.fillStyle = ln.kind==="head" ? "#14332a" : (ln.kind==="swara" ? "#2b3d35" : "#111815");
+    ctx.font = `${ln.kind==="head"?700:500} ${ln.kind==="swara"?Math.round(bestFont*0.94):bestFont}px "Noto Sans Bengali", ${ln.kind==="swara"?"monospace":"system-ui"}, sans-serif`;
+    ctx.fillText(ln.text, mX + col * (colW + colGap), mTop + row * lineH);
+  });
+  const pct = Math.min(100, Math.round((bestFont / idealFont) * 100));
+  return [{ canvas: out, orientation: isLand ? "landscape" : "portrait", readabilityPct: pct, layout: "text-1p" }];
+}
+
+function showA4SheetPreview(idx){
+  if(!a4Sheets.length) return;
+  a4SheetIdx = Math.max(0, Math.min(a4Sheets.length - 1, idx));
+  const sh = a4Sheets[a4SheetIdx];
+  const prev = $("a4PreviewCanvas");
+  prev.width = sh.canvas.width; prev.height = sh.canvas.height;
+  prev.getContext("2d").drawImage(sh.canvas, 0, 0);
+  $("a4Pager").classList.toggle("hidden", a4Sheets.length <= 1);
+  $("a4SheetLabel").textContent = `A4 পাতা ${EN2BN(a4SheetIdx + 1)} / ${EN2BN(a4Sheets.length)} (${sh.orientation==="landscape"?"Landscape":"Portrait"})`;
+  $("a4PrevSheet").disabled = a4SheetIdx === 0;
+  $("a4NextSheet").disabled = a4SheetIdx === a4Sheets.length - 1;
+  $("dynamicPageStyle").textContent = `@page{size:A4 ${sh.orientation};margin:0}`;
+}
+
+function updateReadabilityBanner(pct, srcCount, mode){
+  const box = $("readabilityBox"), txt = $("readabilityText"), btn = $("switchToMultiBtn");
+  box.classList.remove("hidden","good","medium","poor");
+  if(mode === "multipage"){
+    box.classList.add("good");
+    txt.innerHTML = `<b>✓ মাল্টি-পেজ A4 (পড়ার যোগ্য):</b> সম্পূর্ণ ${EN2BN(srcCount)} পাতার গান ${EN2BN(a4Sheets.length)}টি A4 পাতায় স্পষ্ট বড় অক্ষরে সাজানো হয়েছে (স্কেল ~${EN2BN(pct)}%)। কোনো অংশ বাদ পড়েনি।`;
+    btn.hidden = true;
+    return;
+  }
+  if(pct >= 58){
+    box.classList.add("good");
+    txt.innerHTML = `<b>✓ উচ্চ পাঠযোগ্যতা (${EN2BN(pct)}%):</b> ১ পাতার A4-এ স্বরলিপি স্পষ্টভাবে পড়া ও প্রিন্ট করা যাবে।`;
+    btn.hidden = true;
+  } else if(pct >= 44){
+    box.classList.add("medium");
+    txt.innerHTML = `<b>⚠ মাঝারি পাঠযোগ্যতা (${EN2BN(pct)}%):</b> ${EN2BN(srcCount)} পাতার গান ১টি A4-এ বেশ ঘন হয়ে এসেছে। বড় অক্ষরে প্রিন্ট চাইলে মাল্টি-পেজ A4 বেছে নিন।`;
+    btn.hidden = false;
+  } else {
+    box.classList.add("poor");
+    txt.innerHTML = `<b>⛔ অতিরিক্ত ছোট হয়ে গেছে (${EN2BN(pct)}%):</b> ${EN2BN(srcCount)} পাতার গান ১ পাতায় আঁটাতে গিয়ে স্বরলিপি পড়ার অনুপযোগী হতে পারে। কোনো পাতা বাদ দেওয়া হয়নি — স্পষ্ট প্রিন্টের জন্য নিচের বোতামে মাল্টি-পেজ A4 বেছে নিন।`;
+    btn.hidden = false;
+  }
+}
+
+async function openInA4Studio(song){
+  a4ActiveSong = song;
+  a4SourceMode = song.type || "pdf";
+  $("a4TitleInput").value = song.title || "";
+  $("a4SubNote").value = songNotes[song.id] || song.metaNote || (song.vbVol ? `মূল স্বরবিতান খণ্ড ${EN2BN(song.vbVol)}` : "");
+  $("a4PdfRangeBox").hidden = (a4SourceMode !== "pdf");
+  if(a4SourceMode === "pdf"){
+    $("a4BookSelect").value = song.book;
+    $("a4StartPage").value = song.pdf;
+    $("a4EndPage").value = song.endPdf || song.pdf;
+    const span = Math.max(1, (song.endPdf || song.pdf) - song.pdf + 1);
+    // Smart default: if song is > 4 pages, warn or stay user-controllable
+    $("a4OutputMode").value = span > 4 ? "multipage" : "onepage";
+  } else {
+    $("a4OutputMode").value = "onepage";
+  }
+  syncA4ModeControls();
+  switchTab("a4studio");
+  await buildA4Preview();
+}
+
+function syncA4ModeControls(){
+  const m = $("a4OutputMode").value;
+  $("a4OnePageLayoutBox").hidden = (m !== "onepage");
+  $("a4MultiLayoutBox").hidden = (m !== "multipage");
+}
+
+async function buildA4Preview(){
+  const dpi = Number($("a4Dpi").value) || 210;
+  const doCrop = $("a4AutoCrop").checked;
+  const doClean = $("a4CleanScan").checked;
+  const showHeader = $("a4ShowHeader").checked;
+  const mode = $("a4OutputMode").value;
+  const layout = $("a4Layout").value;
+  const multiPer = $("a4MultiPerSheet").value;
+  const title = $("a4TitleInput").value.trim();
+  const subNote = $("a4SubNote").value.trim();
+  a4Sheets = [];
+
+  if(a4SourceMode === "lyrics" && a4ActiveSong){
+    a4Sheets = renderTextSongToA4Sheets(a4ActiveSong, mode, dpi, showHeader, title, subNote);
+    showA4SheetPreview(0);
+    updateReadabilityBanner(a4Sheets[0].readabilityPct, 1, mode);
+    $("a4Status").textContent = `প্রস্তুত: লিরিক্স → ${EN2BN(a4Sheets.length)} পাতার A4`;
+    return;
+  }
+
+  $("a4Status").textContent = "পৃষ্ঠাগুলো রেন্ডার ও স্মার্ট ক্রপ করা হচ্ছে…";
+  const croppedCanvases = [];
+
+  if(a4SourceMode === "images" && a4ActiveSong){
+    const imgs = await idbGet("songImages", a4ActiveSong.id);
+    if(!imgs || !imgs.length){ $("a4Status").textContent = "এই গানে কোনো ছবি পাওয়া যায়নি।"; return; }
+    for(const im of imgs){
+      const el = await new Promise((res, rej) => { const i = new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=im.dataUrl; });
+      const c = document.createElement("canvas"); c.width = el.naturalWidth; c.height = el.naturalHeight;
+      c.getContext("2d").drawImage(el, 0, 0);
+      croppedCanvases.push(autoCropAndClean(c, doCrop, doClean));
+    }
+    const baseFoot = `রবীন্দ্র স্বরবিতান প্রো · ${EN2BN(croppedCanvases.length)}টি ছবি`;
+    a4Sheets = mode === "multipage"
+      ? renderMultiPageSheets(croppedCanvases, multiPer, dpi, showHeader, title, subNote, baseFoot)
+      : [renderOnePageSheet(croppedCanvases, layout, dpi, showHeader, title, subNote, baseFoot + " · ১ পাতায় A4")];
+    showA4SheetPreview(0);
+    const minRead = Math.min(...a4Sheets.map(x => x.readabilityPct));
+    updateReadabilityBanner(minRead, croppedCanvases.length, mode);
+    $("a4Status").textContent = `প্রস্তুত: ${EN2BN(croppedCanvases.length)}টি ছবি → ${EN2BN(a4Sheets.length)}টি A4 পাতা`;
+    return;
+  }
+
+  // PDF mode — NO ARBITRARY PAGE LIMIT! Complete range always preserved!
+  const bookKey = $("a4BookSelect").value;
+  const doc = pdfDocs[bookKey];
+  if(!doc){
+    $("a4Status").textContent = `${BOOKS[bookKey].name} লোড হয়নি! উপরের বোতামে ক্লিক করে PDF সংযুক্ত করুন।`;
+    $("readabilityBox").classList.add("hidden");
+    return;
+  }
+  const start = Math.max(1, Math.min(doc.numPages, Number($("a4StartPage").value) || 1));
+  const end = Math.max(start, Math.min(doc.numPages, Number($("a4EndPage").value) || start));
+  $("a4StartPage").value = start; $("a4EndPage").value = end;
+
+  const totalSrc = end - start + 1;
+  const renderScale = totalSrc > 6 ? 1.65 : (dpi >= 240 ? 2.25 : 1.9);
+  for(let p = start; p <= end; p++){
+    $("a4Status").textContent = `পৃষ্ঠা ${EN2BN(p)} / ${EN2BN(end)} প্রস্তুত হচ্ছে (${EN2BN(p-start+1)}/${EN2BN(totalSrc)})…`;
+    const page = await doc.getPage(p);
+    const vp = page.getViewport({ scale: renderScale });
+    const c = document.createElement("canvas"); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+    croppedCanvases.push(autoCropAndClean(c, doCrop, doClean));
+  }
+
+  const baseFoot = `${BOOKS[bookKey].short} · PDF পৃ. ${EN2BN(start)}${end>start?"–"+EN2BN(end):""} (${EN2BN(totalSrc)} পাতা)`;
+  a4Sheets = mode === "multipage"
+    ? renderMultiPageSheets(croppedCanvases, multiPer, dpi, showHeader, title, subNote, baseFoot)
+    : [renderOnePageSheet(croppedCanvases, layout, dpi, showHeader, title, subNote, baseFoot + " · ১ পাতায় A4")];
+
+  // Release source canvases from memory
+  croppedCanvases.forEach(c => { c.width = 0; c.height = 0; });
+
+  showA4SheetPreview(0);
+  const minRead = Math.min(...a4Sheets.map(x => x.readabilityPct));
+  updateReadabilityBanner(minRead, totalSrc, mode);
+  $("a4Status").textContent = `প্রস্তুত: সম্পূর্ণ ${EN2BN(totalSrc)} পাতা → ${EN2BN(a4Sheets.length)}টি A4 পৃষ্ঠায়`;
+}
+
+/* PURE-JS MULTI-PAGE A4 PDF GENERATOR (100% OFFLINE) */
+function canvasToJpgBytes(canvas, quality = 0.90){
+  const b64 = canvas.toDataURL("image/jpeg", quality).split(",")[1];
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+
+function pagesToA4PdfBlob(pageItems){
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const pushStr = s => { const b = enc.encode(s); chunks.push(b); offset += b.length; };
+  const pushBytes = b => { chunks.push(b); offset += b.length; };
+
+  const xref = [0];
+  pushStr("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  xref.push(offset);
+  pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  const kids = pageItems.map((_, i) => `${3 + i * 3} 0 R`).join(" ");
+  xref.push(offset);
+  pushStr(`2 0 obj\n<< /Type /Pages /Kids [${kids}] /Count ${pageItems.length} >>\nendobj\n`);
+
+  pageItems.forEach((pg, i) => {
+    const pageObj = 3 + i * 3, imgObj = 4 + i * 3, contObj = 5 + i * 3;
+    const ptW = pg.orientation === "landscape" ? 841.89 : 595.28;
+    const ptH = pg.orientation === "landscape" ? 595.28 : 841.89;
+    xref.push(offset);
+    pushStr(`${pageObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${ptW.toFixed(2)} ${ptH.toFixed(2)}] /Resources << /XObject << /Im0 ${imgObj} 0 R >> >> /Contents ${contObj} 0 R >>\nendobj\n`);
+    xref.push(offset);
+    pushStr(`${imgObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pg.width} /Height ${pg.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${pg.jpgBytes.length} >>\nstream\n`);
+    pushBytes(pg.jpgBytes);
+    pushStr("\nendstream\nendobj\n");
+    const cs = `q ${ptW.toFixed(2)} 0 0 ${ptH.toFixed(2)} 0 0 cm /Im0 Do Q`;
+    xref.push(offset);
+    pushStr(`${contObj} 0 obj\n<< /Length ${cs.length} >>\nstream\n${cs}\nendstream\nendobj\n`);
+  });
+
+  const xrefPos = offset;
+  pushStr(`xref\n0 ${xref.length}\n0000000000 65535 f \n`);
+  for(let i = 1; i < xref.length; i++) pushStr(String(xref[i]).padStart(10, "0") + " 00000 n \n");
+  pushStr(`trailer\n<< /Size ${xref.length} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+/* =====================================================================
+   7. HARDENED BULK IMPORTER & CUSTOM SONG MODAL (Issue 3 FIXED!)
+   ===================================================================== */
+function updateBulkPdfInfo(){
+  const bk = $("bulkBook").value;
+  const doc = pdfDocs[bk];
+  const maxP = doc ? doc.numPages : BOOKS[bk].pages;
+  const el = $("bulkPdfInfo");
+  if(doc){
+    el.innerHTML = `<span style="color:var(--ok)">✓ <b>${BOOKS[bk].name}</b> লোড করা আছে — মোট পৃষ্ঠা: <b>${EN2BN(maxP)}</b> (ভ্যালিডেশন ১–${EN2BN(maxP)})।</span>`;
+  } else if(maxP > 0){
+    el.innerHTML = `<span style="color:var(--warn)">⚠ <b>${BOOKS[bk].name}</b> লোড করা নেই; পরিচিত পৃষ্ঠাসংখ্যা <b>${EN2BN(maxP)}</b> ধরে যাচাই করা হবে।</span>`;
+  } else {
+    el.innerHTML = `<span style="color:var(--danger)">⛔ <b>৩য় অতিরিক্ত PDF</b> এখনো লোড করা হয়নি! আগে উপরের "+ ৩য় PDF" বোতাম থেকে PDF-টি সংযুক্ত করুন, নতুবা পৃষ্ঠাসংখ্যা যাচাই করা যাবে না।</span>`;
+  }
+}
+
+function validateBulkImport(){
+  const bk = $("bulkBook").value;
+  const maxP = pdfDocs[bk] ? pdfDocs[bk].numPages : BOOKS[bk].pages;
+  const offset = Number($("bulkOffset").value) || 0;
+  const lastEnd = Number($("bulkLastEnd").value);
+  const raw = $("bulkText").value.trim();
+  const skipDup = $("bulkSkipDup").checked;
+
+  const summary = $("bulkSummary"), wrap = $("bulkTableWrap"), tbody = $("bulkTbody");
+  validatedBulkRows = null;
+
+  if(!maxP || maxP < 1){
+    summary.innerHTML = `<span style="color:var(--danger);font-weight:700">⛔ লক্ষ্য PDF-টি লোড করা নেই। আগে PDF সংযুক্ত করুন।</span>`;
+    wrap.hidden = true; return false;
+  }
+  if(!raw){
+    summary.innerHTML = `<span style="color:var(--danger);font-weight:700">⛔ কমপক্ষে ১টি গানের লাইন পেস্ট করুন।</span>`;
+    wrap.hidden = true; return false;
+  }
+  if(!lastEnd || lastEnd < 1 || lastEnd > maxP){
+    summary.innerHTML = `<span style="color:var(--danger);font-weight:700">⛔ শেষ গানের শেষ PDF পৃষ্ঠা (১–${EN2BN(maxP)}) অবশ্যই সঠিকভাবে লিখতে হবে। কোনো অনুমানমূলক পৃষ্ঠা সংখ্যা নেওয়া হবে না।</span>`;
+    wrap.hidden = true; return false;
+  }
+
+  const existingNorm = new Set(ALL_SONGS.filter(s => s.book === bk).map(s => normBn(s.title)));
+  const batchSeen = new Set();
+  const parsed = [];
+  const parseErrors = [];
+
+  raw.split(/\r?\n/).forEach((line, idx) => {
+    const clean = line.trim(); if(!clean) return;
+    const m = clean.match(/^(.+?)[|\t\s]+([০-৯0-9]+)(?:\s*[-–—]\s*([০-৯0-9]+))?\s*$/);
+    if(!m){
+      parseErrors.push(`লাইন ${EN2BN(idx+1)}: সঠিক ফরম্যাট নয় ("${clean}")`);
+      return;
+    }
+    const title = m[1].replace(/[|।\-–—]+$/, "").trim();
+    const p1 = Number(m[2].replace(/[০-৯]/g, c => BN_D[c]));
+    const p2 = m[3] ? Number(m[3].replace(/[০-৯]/g, c => BN_D[c])) : 0;
+    parsed.push({ lineNo: idx+1, title, printed: p1, pdfStart: p1 + offset, explicitEnd: p2 ? p2 + offset : 0 });
+  });
+
+  if(!parsed.length){
+    summary.innerHTML = `<span style="color:var(--danger);font-weight:700">⛔ কোনো বৈধ লাইন পাওয়া যায়নি।</span>`;
+    wrap.hidden = true; return false;
+  }
+
+  // Sort by pdfStart to infer intermediate endPdf cleanly
+  parsed.sort((a,b) => a.pdfStart - b.pdfStart);
+  let errCnt = parseErrors.length, dupCnt = 0, okCnt = 0;
+
+  parsed.forEach((row, i) => {
+    const isLast = (i === parsed.length - 1);
+    row.pdfEnd = row.explicitEnd || (isLast ? lastEnd : Math.max(row.pdfStart, parsed[i+1].pdfStart - 1));
+    row.errors = [];
+    if(row.pdfStart < 1 || row.pdfStart > maxP) row.errors.push(`শুরু পৃ. (${EN2BN(row.pdfStart)}) সীমার বাইরে (১–${EN2BN(maxP)})`);
+    if(row.pdfEnd < row.pdfStart) row.errors.push(`শেষ পৃ. (${EN2BN(row.pdfEnd)}) শুরু পৃ.-এর কম`);
+    if(row.pdfEnd > maxP) row.errors.push(`শেষ পৃ. (${EN2BN(row.pdfEnd)}) মোট পৃষ্ঠার (${EN2BN(maxP)}) বেশি`);
+
+    const nk = normBn(row.title);
+    row.isDup = existingNorm.has(nk) || batchSeen.has(nk);
+    batchSeen.add(nk);
+
+    if(row.errors.length) errCnt++;
+    else if(row.isDup){ dupCnt++; if(!skipDup) okCnt++; }
+    else okCnt++;
+  });
+
+  tbody.innerHTML = parsed.map(r => {
+    const cls = r.errors.length ? "row-err" : (r.isDup ? "row-dup" : "row-ok");
+    const st = r.errors.length ? `⛔ ${esc(r.errors.join("; "))}` : (r.isDup ? (skipDup ? "⚠ ডুপ্লিকেট (বাদ যাবে)" : "⚠ ডুপ্লিকেট (যোগ হবে)") : "✓ ঠিক আছে");
+    const span = r.pdfEnd >= r.pdfStart ? EN2BN(r.pdfEnd - r.pdfStart + 1) : "—";
+    return `<tr class="${cls}"><td>${esc(r.title)}</td><td>${EN2BN(r.printed)}</td><td>${EN2BN(r.pdfStart)}–${EN2BN(r.pdfEnd)}</td><td>${span}</td><td>${st}</td></tr>`;
+  }).join("");
+  wrap.hidden = false;
+
+  if(errCnt > 0){
+    summary.innerHTML = `<span style="color:var(--danger);font-weight:700">⛔ ${EN2BN(errCnt)}টি ত্রুটি পাওয়া গেছে — সংশোধন না করা পর্যন্ত সেভ করা যাবে না।</span>${parseErrors.length ? "<br>" + esc(parseErrors.slice(0,3).join(" | ")) : ""}`;
+    $("saveCustomSong").disabled = true;
+    return false;
+  }
+
+  validatedBulkRows = parsed.filter(r => !(r.isDup && skipDup));
+  summary.innerHTML = `<span style="color:var(--ok);font-weight:700">✓ যাচাই সম্পন্ন! সংরক্ষণের জন্য প্রস্তুত: ${EN2BN(validatedBulkRows.length)}টি গান</span>${dupCnt ? ` (ডুপ্লিকেট: ${EN2BN(dupCnt)}টি)` : ""}।`;
+  $("saveCustomSong").disabled = validatedBulkRows.length === 0;
+  return true;
+}
+
+function setAddMode(mode){
+  addMode = mode;
+  $("addModeTabs").querySelectorAll(".mode-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+  $("modeImagesBox").hidden = (mode !== "images");
+  $("modeLyricsBox").hidden = (mode !== "lyrics");
+  $("modePdfBox").hidden = (mode !== "pdf");
+  $("modeBulkBox").hidden = (mode !== "bulk");
+  $("addTitleField").hidden = (mode === "bulk");
+  $("saveCustomSong").disabled = (mode === "bulk");
+  if(mode === "bulk"){ updateBulkPdfInfo(); validatedBulkRows = null; }
+}
+
+function renderPendingImages(){
+  const box = $("addImgPreview");
+  if(!pendingImages.length){ box.innerHTML = ""; return; }
+  box.innerHTML = pendingImages.map((im, i) => `<div class="img-thumb">
+    <img src="${im.dataUrl}" alt="">
+    <div style="font-size:10px;color:var(--muted);margin-top:2px">পাতা ${EN2BN(i+1)}</div>
+    <div class="img-thumb-btns">
+      <button type="button" class="secondary" data-mv-up="${i}" ${i===0?"disabled":""}>←</button>
+      <button type="button" class="secondary" data-mv-dn="${i}" ${i===pendingImages.length-1?"disabled":""}>→</button>
+      <button type="button" class="danger-btn" data-mv-rm="${i}">✕</button>
+    </div>
+  </div>`).join("");
+  box.querySelectorAll("[data-mv-up]").forEach(b => b.onclick = () => { const i=+b.dataset.mvUp; [pendingImages[i-1],pendingImages[i]]=[pendingImages[i],pendingImages[i-1]]; renderPendingImages(); });
+  box.querySelectorAll("[data-mv-dn]").forEach(b => b.onclick = () => { const i=+b.dataset.mvDn; [pendingImages[i+1],pendingImages[i]]=[pendingImages[i],pendingImages[i+1]]; renderPendingImages(); });
+  box.querySelectorAll("[data-mv-rm]").forEach(b => b.onclick = () => { pendingImages.splice(+b.dataset.mvRm, 1); renderPendingImages(); });
+}
+
+function resizeImageFile(file){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 2200; let w = img.naturalWidth, h = img.naturalHeight;
+        if(w > maxSide || h > maxSide){ const r = Math.min(maxSide/w, maxSide/h); w=Math.round(w*r); h=Math.round(h*r); }
+        const c = document.createElement("canvas"); c.width=w; c.height=h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        res({ name: file.name, dataUrl: c.toDataURL("image/jpeg", 0.9) });
+      };
+      img.onerror = rej; img.src = fr.result;
+    };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+
+function resetAddModal(){
+  editingCustomId = null; pendingImages = []; validatedBulkRows = null;
+  $("addModalHeading").textContent = "বাইরে থেকে নতুন গান যোগ করুন";
+  ["addTitle","addMetaNote","addLyrics","addSwaraText","addPdfStart","addPdfEnd","addImagesInput","bulkText","bulkLastEnd"].forEach(id => $(id).value = "");
+  $("bulkSummary").innerHTML = ""; $("bulkTableWrap").hidden = true;
+  renderPendingImages(); setAddMode("images");
+}
+
+async function openEditCustomModal(song){
+  resetAddModal(); editingCustomId = song.id;
+  $("addModalHeading").textContent = "গান সম্পাদনা করুন";
+  $("addTitle").value = song.title || "";
+  $("addParjay").value = song.parjay || "প্রেম";
+  $("addMetaNote").value = song.metaNote || "";
+  setAddMode(song.type || "lyrics");
+  if(song.type === "images"){ pendingImages = (await idbGet("songImages", song.id)) || []; renderPendingImages(); }
+  else if(song.type === "lyrics"){ $("addLyrics").value = song.lyrics || ""; $("addSwaraText").value = song.swaraText || ""; }
+  else if(song.type === "pdf"){ $("addPdfBook").value = song.book||"swara"; $("addPdfPart").value = song.part||""; $("addPdfStart").value = song.pdf||""; $("addPdfEnd").value = song.endPdf||""; }
+  $("addModal").classList.add("open");
+}
+
+/* SONG METADATA / RANGE / VERIFICATION MODAL */
+let editingMetaSong = null;
+function openEditMetaModal(song){
+  editingMetaSong = song;
+  $("metaSongName").textContent = `${song.title} (${song.part || song.parjay || ""})`;
+  $("metaPdfOverrideBox").hidden = (song.type !== "pdf");
+  if(song.type === "pdf"){
+    $("metaStartPdf").value = song.pdf;
+    $("metaEndPdf").value = song.endPdf || song.pdf;
+  }
+  $("metaStatus").value = song.status || "verified";
+  $("metaNoteInput").value = songNotes[song.id] || song.metaNote || "";
+  $("editMetaModal").classList.add("open");
+}
+
+/* =====================================================================
+   8. MULTI-SONG A4 PDF BOOK EXPORTER (FAVOURITES OR SELECTED — NO CUTOFF!)
+   ===================================================================== */
+function openBookExportModal(songs, heading, defaultName){
+  if(!songs.length){ alert("কোনো গান নির্বাচিত নেই।"); return; }
+  const missing = [...new Set(songs.filter(s => s.type==="pdf" && !pdfDocs[s.book]).map(s => BOOKS[s.book].name))];
+  if(missing.length){
+    alert("এই PDF বইগুলো এখনো লোড করা হয়নি: " + missing.join(", ") + "। আগে PDF সংযুক্ত করুন।");
+    return;
+  }
+  bookExportTargetSongs = songs;
+  $("bookExportHeading").textContent = heading;
+  $("bookExportFilename").value = defaultName;
+  const totalSrcPages = songs.reduce((sum, s) => sum + (s.type==="pdf" ? Math.max(1, (s.endPdf||s.pdf) - s.pdf + 1) : (s.imageCount || 1)), 0);
+  const longSongs = songs.filter(s => s.type==="pdf" && ((s.endPdf||s.pdf) - s.pdf + 1) >= 5);
+  $("bookExportSummary").innerHTML = `মোট গান: <b>${EN2BN(songs.length)}টি</b> · মোট মূল পৃষ্ঠা: <b>${EN2BN(totalSrcPages)}</b>।${longSongs.length ? `<br><span style="color:var(--warn)">ℹ ${EN2BN(longSongs.length)}টি বড় গান (৫+ পাতা) আছে — স্মার্ট বা মাল্টি-পেজ মোডে কোনো পাতা না কেটে স্পষ্টভাবে সাজানো হবে।</span>` : ""}`;
+  $("bookExportProgress").hidden = true;
+  $("startBookExportBtn").disabled = false;
+  $("bookExportModal").classList.add("open");
+}
+
+async function runMultiSongBookExport(){
+  const songs = bookExportTargetSongs;
+  if(!songs.length) return;
+  const mode = $("bookExportMode").value;
+  const forcePortrait = $("bookExportPortrait").checked;
+  const fname = ($("bookExportFilename").value.trim() || "Rabindra_Ganer_Boi_A4.pdf").replace(/[\\/:*?"<>|]/g, "_");
+  const prog = $("bookExportProgress");
+  prog.hidden = false;
+  $("startBookExportBtn").disabled = true;
+
+  const dpi = 185;
+  const pdfPages = [];
+  try{
+    for(let i = 0; i < songs.length; i++){
+      const s = songs[i];
+      prog.textContent = `প্রস্তুত হচ্ছে (${EN2BN(i+1)} / ${EN2BN(songs.length)}): ${s.title}…`;
+      const note = songNotes[s.id] || s.metaNote || (s.vbVol ? `মূল স্বর-${EN2BN(s.vbVol)}` : "");
+      let songSheets = [];
+
+      if(s.type === "lyrics"){
+        const txtMode = (mode === "onepage") ? "onepage" : "multipage";
+        songSheets = renderTextSongToA4Sheets(s, txtMode, dpi, true, s.title, note, forcePortrait);
+      } else {
+        const canvases = [];
+        if(s.type === "images"){
+          const imgs = (await idbGet("songImages", s.id)) || [];
+          for(const im of imgs){
+            const el = await new Promise((res, rej) => { const x=new Image(); x.onload=()=>res(x); x.onerror=rej; x.src=im.dataUrl; });
+            const c = document.createElement("canvas"); c.width=el.naturalWidth; c.height=el.naturalHeight;
+            c.getContext("2d").drawImage(el, 0, 0);
+            canvases.push(autoCropAndClean(c, true, true));
+          }
+        } else {
+          // COMPLETE RANGE — ZERO TRUNCATION!
+          const doc = pdfDocs[s.book];
+          const endP = Math.min(doc.numPages, Math.max(s.pdf, s.endPdf || s.pdf));
+          const span = endP - s.pdf + 1;
+          const sc = span > 6 ? 1.55 : 1.85;
+          for(let p = s.pdf; p <= endP; p++){
+            prog.textContent = `গান ${EN2BN(i+1)}/${EN2BN(songs.length)}: ${s.title} (পাতা ${EN2BN(p-s.pdf+1)}/${EN2BN(span)})…`;
+            const page = await doc.getPage(p);
+            const vp = page.getViewport({ scale: sc });
+            const c = document.createElement("canvas"); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
+            await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+            canvases.push(autoCropAndClean(c, true, true));
+          }
+        }
+        if(!canvases.length) continue;
+        const baseFoot = `গান ${EN2BN(i+1)}/${EN2BN(songs.length)} · ${s.type==="pdf"?BOOKS[s.book].short:"বাইরের ছবি"}`;
+        if(mode === "onepage" || (mode === "smart" && canvases.length <= 4)){
+          songSheets = [renderOnePageSheet(canvases, "auto", dpi, true, s.title, note, baseFoot, forcePortrait)];
+        } else {
+          const per = (mode === "multipage1") ? "1" : (forcePortrait ? "2-p" : "2-l");
+          songSheets = renderMultiPageSheets(canvases, per, dpi, true, s.title, note, baseFoot, forcePortrait);
+        }
+        canvases.forEach(c => { c.width = 0; c.height = 0; });
+      }
+
+      for(const sh of songSheets){
+        pdfPages.push({
+          jpgBytes: canvasToJpgBytes(sh.canvas, 0.87),
+          width: sh.canvas.width, height: sh.canvas.height, orientation: sh.orientation
+        });
+        sh.canvas.width = 0; sh.canvas.height = 0; // immediate GC release
+      }
+    }
+
+    if(pdfPages.length){
+      prog.textContent = `সম্পূর্ণ ${EN2BN(pdfPages.length)} পাতার A4 PDF প্যাক করা হচ্ছে…`;
+      const blob = pagesToA4PdfBlob(pdfPages);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = fname.endsWith(".pdf") ? fname : fname + ".pdf";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 6000);
+      prog.textContent = `✓ সম্পন্ন! ${EN2BN(songs.length)}টি গান → ${EN2BN(pdfPages.length)} পাতার A4 PDF ডাউনলোড শুরু হয়েছে।`;
+    }
+  }catch(err){
+    console.error(err);
+    prog.textContent = "⛔ PDF বই তৈরিতে ত্রুটি: " + err.message;
+  }finally{
+    $("startBookExportBtn").disabled = false;
+  }
+}
+
+/* =====================================================================
+   9. WIRING ALL EVENTS & BOOTSTRAP
+   ===================================================================== */
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+$("dismissStorageAlert").onclick = () => $("storageAlertBanner").classList.add("hidden");
+
+$("pillSresto").onclick = $("btnPickSresto").onclick = () => $("fileSresto").click();
+$("pillSwara").onclick = $("btnPickSwara").onclick = () => $("fileSwara").click();
+$("pillExtra").onclick = () => $("fileExtra").click();
+$("msgLoadBtn").onclick = () => (activeBook==="sresto"?$("fileSresto"):(activeBook==="swara"?$("fileSwara"):$("fileExtra"))).click();
+$("fileSresto").onchange = e => handlePdfFile("sresto", e.target.files[0]);
+$("fileSwara").onchange = e => handlePdfFile("swara", e.target.files[0]);
+$("fileExtra").onchange = e => handlePdfFile("extra", e.target.files[0]);
+
+document.body.addEventListener("dragover", e => e.preventDefault());
+document.body.addEventListener("drop", e => {
+  e.preventDefault();
+  for(const f of (e.dataTransfer?.files || [])){
+    if(!f.name.toLowerCase().endsWith(".pdf")) continue;
+    const key = /sresto|শ্রেষ্ঠ/i.test(f.name) ? "sresto" : (/swarabitan|2015/i.test(f.name) ? "swara" : "extra");
+    handlePdfFile(key, f);
+  }
+});
+
+// Storage & Offline Modal
+$("pillStorage").onclick = async () => {
+  $("storageModal").classList.add("open");
+  await refreshStorageInfo();
+  await checkVerifiedOfflineStatus(false);
+};
+$("closeStorageModal").onclick = $("closeStorageX").onclick = () => $("storageModal").classList.remove("open");
+$("recheckOfflineBtn").onclick = () => checkVerifiedOfflineStatus(false);
+$("retryCacheLibsBtn").onclick = () => checkVerifiedOfflineStatus(true);
+$("reqPersistBtn").onclick = async () => { await requestPersistentStorage(false); await refreshStorageInfo(); };
+$("clearPdfCache").onclick = async () => {
+  if(!confirm("ক্যাশ করা PDF ফাইলগুলো মুছে ফেলবেন? (আপনার যোগ করা গান, ছবি ও প্রিয় তালিকা নিরাপদ থাকবে)")) return;
+  await idbClear("pdfs");
+  pdfDocs = { sresto: null, swara: null, extra: null };
+  pdfSavedInDb = { sresto: false, swara: false, extra: false };
+  updatePdfPills(); renderReader(); await refreshStorageInfo();
+};
+
+// Search & Selection Mode
+$("songSearch").addEventListener("input", renderSearch);
+$("bookFilter").onchange = () => { updatePartDropdown(); renderSearch(); };
+$("partFilter").onchange = renderSearch;
+$("statusFilter").onchange = renderSearch;
+$("sortSelect").onchange = renderSearch;
+$("clearSearch").onclick = () => {
+  $("songSearch").value = ""; $("bookFilter").value = "all"; $("statusFilter").value = "all"; activeAlpha = "";
+  updatePartDropdown(); $("partFilter").value = "all";
+  $("alphaBar").querySelectorAll(".alpha").forEach((x,i) => x.classList.toggle("active", i===0));
+  renderSearch();
+};
+$("toggleSelectMode").onclick = () => { selectMode = !selectMode; updateSelectBar(); renderSearch(); };
+$("clearSelectedBtn").onclick = () => { selectedIds.clear(); updateSelectBar(); renderSearch(); };
+$("exportSelectedPdfBtn").onclick = () => {
+  const arr = ALL_SONGS.filter(s => selectedIds.has(s.id));
+  openBookExportModal(arr, `নির্বাচিত ${EN2BN(arr.length)}টি গানের A4 PDF বই`, `Rabindra_Selected_${arr.length}_Songs_A4.pdf`);
+};
+$("openFavExportModal").onclick = () => {
+  const arr = favs.map(id => ALL_SONGS.find(s => s.id === id)).filter(Boolean);
+  openBookExportModal(arr, `প্রিয় ${EN2BN(arr.length)}টি গানের A4 PDF বই`, `Rabindra_Priyo_Ganer_Boi_${arr.length}_A4.pdf`);
+};
+$("closeBookExpModal").onclick = $("closeBookExpX").onclick = () => $("bookExportModal").classList.remove("open");
+$("startBookExportBtn").onclick = runMultiSongBookExport;
+
+// Reader controls
+$("readerBook").onchange = () => { currentSong = null; activeBook = $("readerBook").value; currentPage = Math.min(currentPage, BOOKS[activeBook].pages || 1); $("readerSongTitle").textContent = BOOKS[activeBook].name; renderReader(); };
+$("goPage").onclick = () => { currentSong = null; currentPage = Math.max(1, Math.min(BOOKS[activeBook].pages || 999, Number($("pageInput").value) || 1)); renderReader(); };
+$("pageInput").onkeydown = e => { if(e.key === "Enter") $("goPage").click(); };
+function stepPage(delta){
+  if(currentSong && currentSong.type !== "pdf") return;
+  const step = (spreadMode && $("canvasWrap").clientWidth > 860) ? delta * 2 : delta;
+  currentPage = Math.max(1, Math.min(BOOKS[activeBook].pages || 1, currentPage + step));
+  renderReader();
+}
+$("prevBtn").onclick = () => stepPage(-1);
+$("nextBtn").onclick = () => stepPage(1);
+$("btnPrevSong").onclick = () => stepSong(-1);
+$("btnNextSong").onclick = () => stepSong(1);
+function stepSong(dir){
+  const list = ALL_SONGS.filter(s => currentSong?.type==="pdf" ? s.book === activeBook : (currentSong ? s.custom : s.book === activeBook)).sort((a,b)=>(a.pdf||0)-(b.pdf||0));
+  if(!list.length) return;
+  let idx = currentSong ? list.findIndex(x => x.id === currentSong.id) : list.findIndex(x => (x.pdf||0) >= currentPage);
+  if(idx < 0) idx = 0;
+  const nxt = list[Math.max(0, Math.min(list.length - 1, idx + dir))];
+  if(nxt) openSong(nxt);
+}
+$("zoomIn").onclick = () => { zoomScale = zoomScale===-1 ? 1.3 : Math.min(3, zoomScale+.2); renderReader(); };
+$("zoomOut").onclick = () => { zoomScale = zoomScale===-1 ? .9 : Math.max(.55, zoomScale-.2); renderReader(); };
+$("fitBtn").onclick = () => { zoomScale = -1; renderReader(); };
+$("spreadBtn").onclick = () => { spreadMode = !spreadMode; $("spreadBtn").classList.toggle("gold-btn", spreadMode); renderReader(); };
+$("fsBtn").onclick = () => { const el = $("readerShell"); if(!document.fullscreenElement) el.requestFullscreen?.(); else document.exitFullscreen?.(); };
+$("themeSelect").onchange = () => { const w = $("canvasWrap"); w.classList.remove("theme-sepia","theme-dark","theme-crisp"); if($("themeSelect").value!=="normal") w.classList.add("theme-"+$("themeSelect").value); };
+$("bookmarkPage").onclick = () => {
+  const idx = marks.findIndex(m => m.book === activeBook && m.pdf === currentPage);
+  if(idx >= 0) marks.splice(idx, 1);
+  else marks.unshift({ book: activeBook, pdf: currentPage, note: $("readerSongTitle").textContent || ("পৃষ্ঠা " + EN2BN(currentPage)) });
+  saveState(); renderReader();
+};
+$("readerToA4Btn").onclick = () => {
+  if(currentSong) openInA4Studio(currentSong);
+  else openInA4Studio({ id:"", type:"pdf", book: activeBook, title: $("readerSongTitle").textContent, pdf: currentPage, endPdf: Math.min(BOOKS[activeBook].pages || currentPage, currentPage + 2) });
+};
+$("editMetaBtn").onclick = () => {
+  if(!currentSong){ alert("প্রথমে সূচি থেকে একটি গান খুলুন।"); return; }
+  openEditMetaModal(currentSong);
+};
+$("closeMetaModal").onclick = $("closeMetaX").onclick = () => $("editMetaModal").classList.remove("open");
+$("saveMetaBtn").onclick = () => {
+  if(!editingMetaSong) return;
+  const id = editingMetaSong.id;
+  const ov = songOverrides[id] || {};
+  ov.status = $("metaStatus").value;
+  if(editingMetaSong.type === "pdf"){
+    const sP = Number($("metaStartPdf").value), eP = Number($("metaEndPdf").value);
+    if(sP > 0 && eP >= sP){ ov.pdf = sP; ov.endPdf = eP; }
+  }
+  songOverrides[id] = ov;
+  const nVal = $("metaNoteInput").value.trim();
+  if(nVal) songNotes[id] = nVal; else delete songNotes[id];
+  ALL_SONGS = buildAllSongs();
+  if(currentSong && currentSong.id === id) currentSong = ALL_SONGS.find(x => x.id === id);
+  saveState(); $("editMetaModal").classList.remove("open"); renderSearch(); renderFavs(); renderReader();
+};
+$("resetMetaOverride").onclick = () => {
+  if(!editingMetaSong) return;
+  delete songOverrides[editingMetaSong.id];
+  ALL_SONGS = buildAllSongs();
+  if(currentSong && currentSong.id === editingMetaSong.id) currentSong = ALL_SONGS.find(x => x.id === currentSong.id);
+  saveState(); $("editMetaModal").classList.remove("open"); renderSearch(); renderReader();
+};
+
+// A4 Studio controls
+$("a4OutputMode").onchange = () => { syncA4ModeControls(); buildA4Preview(); };
+$("switchToMultiBtn").onclick = () => { $("a4OutputMode").value = "multipage"; syncA4ModeControls(); buildA4Preview(); };
+$("a4BuildBtn").onclick = buildA4Preview;
+["a4Layout","a4MultiPerSheet","a4Dpi","a4AutoCrop","a4CleanScan","a4ShowHeader"].forEach(id => $(id).onchange = buildA4Preview);
+$("a4PrevSheet").onclick = () => showA4SheetPreview(a4SheetIdx - 1);
+$("a4NextSheet").onclick = () => showA4SheetPreview(a4SheetIdx + 1);
+
+$("a4PrintBtn").onclick = async () => {
+  if(!a4Sheets.length) await buildA4Preview();
+  if(!a4Sheets.length) return;
+  const stage = $("printStage");
+  stage.innerHTML = "";
+  const loadPromises = a4Sheets.map(sh => new Promise(resolve => {
+    const div = document.createElement("div"); div.className = "print-sheet";
+    const img = document.createElement("img");
+    img.onload = resolve; img.onerror = resolve;
+    img.src = sh.canvas.toDataURL("image/png");
+    div.appendChild(img); stage.appendChild(div);
+  }));
+  $("dynamicPageStyle").textContent = `@page{size:A4 ${a4Sheets[0].orientation};margin:0}`;
+  await Promise.all(loadPromises);
+  setTimeout(() => window.print(), 80);
+};
+
+$("a4DownloadPdfBtn").onclick = async () => {
+  if(!a4Sheets.length) await buildA4Preview();
+  if(!a4Sheets.length) return;
+  const items = a4Sheets.map(sh => ({
+    jpgBytes: canvasToJpgBytes(sh.canvas, 0.91),
+    width: sh.canvas.width, height: sh.canvas.height, orientation: sh.orientation
+  }));
+  const blob = pagesToA4PdfBlob(items);
+  const rawName = ($("a4TitleInput").value.trim() || "Rabindra_Swaralipi").replace(/[\\/:*?"<>|]/g, "_");
+  const suffix = a4Sheets.length > 1 ? `_${a4Sheets.length}p_A4.pdf` : "_1p_A4.pdf";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = rawName + suffix; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+};
+
+// Add & Bulk Import Modal
+$("openAddModal").onclick = () => { resetAddModal(); $("addModal").classList.add("open"); };
+$("closeAddModal").onclick = $("closeAddModalX").onclick = () => $("addModal").classList.remove("open");
+$("addModeTabs").querySelectorAll(".mode-tab").forEach(b => b.onclick = () => setAddMode(b.dataset.mode));
+$("bulkBook").onchange = () => { updateBulkPdfInfo(); $("saveCustomSong").disabled = true; validatedBulkRows = null; };
+$("bulkValidateBtn").onclick = validateBulkImport;
+["bulkText","bulkOffset","bulkLastEnd","bulkSkipDup"].forEach(id => $(id).addEventListener("input", () => {
+  if(addMode === "bulk"){ validatedBulkRows = null; $("saveCustomSong").disabled = true; }
+}));
+$("addImagesInput").onchange = async e => {
+  for(const f of [...(e.target.files || [])]) pendingImages.push(await resizeImageFile(f));
+  renderPendingImages();
+};
+$("saveCustomSong").onclick = async () => {
+  if(addMode === "bulk"){
+    if(!validatedBulkRows || !validatedBulkRows.length){
+      alert("আগে 'যাচাই ও প্রিভিউ দেখুন' বোতামে ক্লিক করে ত্রুটিমুক্ত নিশ্চিত করুন।");
+      return;
+    }
+    const bk = $("bulkBook").value, part = $("bulkPartLabel").value.trim() || "অতিরিক্ত খণ্ড", parjay = $("addParjay").value;
+    validatedBulkRows.forEach((r, idx) => {
+      customSongs.unshift({
+        id: "cu_" + Date.now() + "_" + idx, type: "pdf", book: bk, title: r.title,
+        parjay, part, metaNote: $("addMetaNote").value.trim(),
+        printed: r.printed, pdf: r.pdfStart, endPdf: r.pdfEnd, vbVol: 0, status: "needs_review"
+      });
+    });
+    ALL_SONGS = buildAllSongs(); saveState();
+    $("addModal").classList.remove("open"); renderSearch();
+    alert(`${EN2BN(validatedBulkRows.length)}টি গান সফলভাবে যোগ হয়েছে (স্ট্যাটাস: পর্যালোচনা প্রয়োজন)।`);
+    return;
+  }
+
+  const title = $("addTitle").value.trim();
+  if(!title){ alert("গানের নাম লিখুন।"); return; }
+  const parjay = $("addParjay").value, metaNote = $("addMetaNote").value.trim();
+  const id = editingCustomId || ("cu_" + Date.now());
+  let item;
+
+  if(addMode === "images"){
+    if(!pendingImages.length){ alert("অন্তত ১টি ছবি দিন।"); return; }
+    await requestPersistentStorage(true);
+    try{
+      await idbPut("songImages", id, pendingImages);
+    }catch(err){
+      showStorageAlert("ছবি সংরক্ষণ ব্যর্থ হয়েছে", "IndexedDB-তে ছবি সেভ করা যায়নি (" + err.message + ")। অনুগ্রহ করে স্টোরেজ পরীক্ষা করুন।");
+      return;
+    }
+    item = { id, type: "images", title, parjay, part: parjay, metaNote, imageCount: pendingImages.length, book: "", pdf: 0, endPdf: 0, vbVol: 0, status: "verified" };
+  } else if(addMode === "lyrics"){
+    const lyrics = $("addLyrics").value.trim();
+    if(!lyrics){ alert("গানের কথা লিখুন।"); return; }
+    item = { id, type: "lyrics", title, parjay, part: parjay, metaNote, lyrics, swaraText: $("addSwaraText").value.trim(), book: "", pdf: 0, endPdf: 0, vbVol: 0, status: "verified" };
+  } else {
+    const bk = $("addPdfBook").value;
+    const maxP = pdfDocs[bk] ? pdfDocs[bk].numPages : BOOKS[bk].pages;
+    const start = Number($("addPdfStart").value), end = Number($("addPdfEnd").value);
+    if(!start || !end || end < start){ alert("সঠিক শুরু ও শেষ PDF পৃষ্ঠা দিন।"); return; }
+    if(maxP > 0 && end > maxP){ alert(`শেষ পৃষ্ঠা (${EN2BN(end)}) এই PDF-এর মোট পৃষ্ঠার (${EN2BN(maxP)}) বেশি হতে পারে না।`); return; }
+    item = { id, type: "pdf", book: bk, title, parjay, part: $("addPdfPart").value.trim() || "অতিরিক্ত", metaNote, printed: 0, pdf: start, endPdf: end, vbVol: 0, status: "verified" };
+  }
+
+  const idx = customSongs.findIndex(x => x.id === id);
+  if(idx >= 0) customSongs[idx] = item; else customSongs.unshift(item);
+  ALL_SONGS = buildAllSongs(); saveState();
+  $("addModal").classList.remove("open"); renderSearch(); openSong(item);
+};
+
+// Volume printed-page calculator (100% verified offsets including Vol 2 86ক/86খ!)
+$("calcGo").onclick = () => {
+  const v = $("calcVol").value, p = Number($("calcPage").value);
+  if(!p || p < 1) return;
+  if(v.startsWith("sresto")){
+    const part = BOOKS.sresto.parts[Number(v.replace("sresto","")) - 1];
+    openPdfLocation("sresto", p + part.offset, `শ্রেষ্ঠ স্বরলিপি ${part.label} — মুদ্রিত পৃ. ${EN2BN(p)}`);
+  } else if(v === "swara1"){
+    openPdfLocation("swara", p >= 104 ? p - 1 : p + 1, `স্বরবিতান খণ্ড ১ — মুদ্রিত পৃ. ${EN2BN(p)}`);
+  } else if(v === "swara2"){
+    const pdf = p <= 3 ? p + 159 : (p <= 86 ? p + 157 : p + 159);
+    openPdfLocation("swara", pdf, `স্বরবিতান খণ্ড ২ — মুদ্রিত পৃ. ${EN2BN(p)}`);
+  } else if(v === "swara3"){
+    openPdfLocation("swara", p + 325, `স্বরবিতান খণ্ড ৩ — মুদ্রিত পৃ. ${EN2BN(p)}`);
+  } else if(v === "swara4"){
+    openPdfLocation("swara", p + 493, `স্বরবিতান খণ্ড ৪ — মুদ্রিত পৃ. ${EN2BN(p)}`);
+  } else if(v === "swara5"){
+    openPdfLocation("swara", p + 621, `স্বরবিতান খণ্ড ৫ — মুদ্রিত পৃ. ${EN2BN(p)}`);
+  }
+};
+
+// Keyboard & Touch
+window.addEventListener("keydown", e => {
+  if(!$("reader").classList.contains("active")) return;
+  if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if(e.key === "ArrowLeft") stepPage(-1);
+  else if(e.key === "ArrowRight") stepPage(1);
+  else if(e.key === "+" || e.key === "=") $("zoomIn").click();
+  else if(e.key === "-") $("zoomOut").click();
+  else if(e.key.toLowerCase() === "f") $("fsBtn").click();
+});
+let touchX = null;
+$("canvasWrap").addEventListener("touchstart", e => { if(e.touches.length===1) touchX = e.touches[0].clientX; }, { passive:true });
+$("canvasWrap").addEventListener("touchend", e => {
+  if(touchX===null || e.changedTouches.length!==1) return;
+  const dx = e.changedTouches[0].clientX - touchX; touchX = null;
+  if(Math.abs(dx) > 75) stepPage(dx < 0 ? 1 : -1);
+}, { passive:true });
+window.addEventListener("resize", () => { if(zoomScale === -1 && $("reader").classList.contains("active")) renderReader(); });
+
+// JSON Backup Export / Import
+$("clearRecent").onclick = () => { recent = []; saveState(); renderRecent(); };
+$("exportBackup").onclick = async () => {
+  const imgDump = {};
+  for(const s of customSongs){
+    if(s.type === "images"){
+      const imgs = await idbGet("songImages", s.id);
+      if(imgs) imgDump[s.id] = imgs;
+    }
+  }
+  const blob = new Blob([JSON.stringify({ favs, marks, notes: songNotes, overrides: songOverrides, custom: customSongs, images: imgDump }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "rabindra_swarabitan_v5_backup.json"; a.click();
+};
+$("importBackupBtn").onclick = () => $("importBackupFile").click();
+$("importBackupFile").onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const fr = new FileReader();
+  fr.onload = async () => {
+    try{
+      const data = JSON.parse(fr.result);
+      if(Array.isArray(data.favs)) favs = [...new Set([...favs, ...data.favs])];
+      if(Array.isArray(data.marks)) marks = data.marks;
+      if(data.notes) songNotes = { ...songNotes, ...data.notes };
+      if(data.overrides) songOverrides = { ...songOverrides, ...data.overrides };
+      if(Array.isArray(data.custom)){
+        const map = new Map(customSongs.map(x => [x.id, x]));
+        data.custom.forEach(x => map.set(x.id, x));
+        customSongs = [...map.values()];
+      }
+      if(data.images){
+        for(const [k, v] of Object.entries(data.images)) await idbPut("songImages", k, v);
+      }
+      ALL_SONGS = buildAllSongs(); saveState(); renderSearch(); renderFavs(); renderMarks();
+      alert("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
+    }catch(err){ alert("ব্যাকআপ রিস্টোর ব্যর্থ হয়েছে: " + err.message); }
+  };
+  fr.readAsText(f);
+};
+
+// PWA Install & Verified Service Worker Registration (Issue 2 FIXED!)
+let deferredInstallPrompt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstallPrompt = e; $("installPwaBtn").hidden = false; });
+$("installPwaBtn").onclick = async () => {
+  if(!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null; $("installPwaBtn").hidden = true;
+};
+window.addEventListener("appinstalled", () => { $("installPwaBtn").hidden = true; });
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load", async () => {
+    try{
+      await navigator.serviceWorker.register("./sw.js");
+      navigator.serviceWorker.addEventListener("controllerchange", () => checkVerifiedOfflineStatus(false));
+      await navigator.serviceWorker.ready;
+      setTimeout(() => checkVerifiedOfflineStatus(false), 350);
+    }catch(err){
+      $("statOffline").innerHTML = `অফলাইন: <b style="color:var(--danger)">SW ব্যর্থ</b>`;
+    }
+  });
+} else {
+  checkVerifiedOfflineStatus(false);
+}
+
+if(location.hash){
+  const h = location.hash.replace("#", "");
+  if(["library","reader","a4studio","volumes","favs","marks","recent"].includes(h)) switchTab(h);
+}
+
+// BOOTSTRAP
+initAlphaBar();
+updatePartDropdown();
+renderVolumes();
+updateCounters();
+renderSearch();
+tryAutoLoadPdfs();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "name": "রবীন্দ্র স্বরবিতান ও গানের খাতা",
+  "short_name": "স্বরবিতান প্রো",
+  "description": "শ্রেষ্ঠ রবীন্দ্র স্বরলিপি (অখণ্ড, ২৪০ গান) ও বিশ্বভারতী স্বরবিতান (খণ্ড ১–৫, ২৫৪ গান) — যাচাইকৃত ডিজিটাল লাইব্রেরি, অফলাইন PWA ও A4 প্রিন্ট স্টুডিও",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f0e7",
+  "theme_color": "#14332a",
+  "lang": "bn",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "গান খুঁজুন",
+      "short_name": "খুঁজুন",
+      "url": "./index.html#library"
+    },
+    {
+      "name": "A4 প্রিন্ট ও PDF স্টুডিও",
+      "short_name": "A4 PDF",
+      "url": "./index.html#a4studio"
+    }
+  ]
+}
